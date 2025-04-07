@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 
 export default function MeetingShare() {
   const [name, setName] = useState('');
@@ -178,4 +177,4 @@ export default function MeetingShare() {
       </div>
     </div>
   );
-}
+} 
