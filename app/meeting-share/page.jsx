@@ -38,7 +38,7 @@ export default function MeetingShare() {
       hours => `${hours.start}-${hours.end}`
     ).join(', ');
     
-    console.log({
+    console.log({ 
       name,
       email,
       role,
