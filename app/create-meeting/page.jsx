@@ -62,7 +62,7 @@ export default function CreateMeeting() {
       };
       
       // Send data to our Next.js API route
-      const response = await axios.post('/api/create-meeting', meetingData);
+      const response = await axios.post('http://localhost:3001/meeting/create-meeting', meetingData);
       
       // With axios, the response is in response.data
       const result = response.data;
