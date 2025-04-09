@@ -3,8 +3,8 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
-const meetingRoutes = require('./routes/meetingroutes');
-const availabilityRoutes = require('./routes/availabilityroutes');
+const meetingRoutes = require('./routes/meetingRoutes');
+const availabilityRoutes = require('./routes/availabilityRoutes');
 
 dotenv.config();
 
@@ -21,7 +21,7 @@ app.use(express.json());
 const startServer = async () => {
   try {
     await connectDB();
-    app.listen(5000, () => console.log('Server is running on port 5000'));
+    app.listen(3001, () => console.log('Server is running on port 3001'));
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);
