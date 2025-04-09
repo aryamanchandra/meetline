@@ -1,12 +1,13 @@
 const mongoose = require("mongoose");
 
 const AvailabilitySchema = new mongoose.Schema({
-  teamSlug: { type: String, required: true },
-  name: { type: String, required: true },
+  id: { type: String, required: true, unique: true },
+  meetingid: { type: Int, required: true, foreignKey: true, ref: "Meeting", unique: true },
+  username: { type: String, required: true },
   timezone: { type: String, required: true },  // E.g. 'Asia/Kolkata'
   schedule: {
     type: Map,
-    of: [String], // each day maps to an array of time blocks like ['09:00', '09:30', '10:00']
+    of: [String],
   },
   createdAt: { type: Date, default: Date.now }
 });
