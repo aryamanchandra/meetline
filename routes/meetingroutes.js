@@ -1,4 +1,5 @@
 const express = require("express");
+const { model } = require("mongoose");
 const router = express.Router();
 const Meeting = reqire("../models/Meetingname");
 
@@ -21,3 +22,5 @@ router.post("/create-meeting", async (req, res) => {
 });
 
 router.get("/:id/heatmapdata");
+
+module.exports = router;
