@@ -412,8 +412,18 @@ export default function MeetingPage({ params }) {
           </div>
         </div>
         
-        {/* Back link */}
+        {/* Create your own meeting button */}
         <div className="mt-8 text-center">
+          <div className="bg-blue-600 rounded-xl shadow-lg hover:shadow-xl transition-all p-6 mb-4">
+            <h3 className="text-white text-xl font-bold mb-2">Elevate Your Scheduling Experience</h3>
+            <p className="text-blue-100 mb-4">Discover the power of seamless coordination with Timely</p>
+            <Link href="/create-meeting" className="inline-flex items-center px-6 py-3 bg-white text-blue-700 font-medium rounded-lg hover:bg-blue-50 transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
+              </svg>
+              Create Your Own Meeting
+            </Link>
+          </div>
           <Link href="/" className="text-blue-600 hover:text-blue-800 font-medium inline-flex items-center">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
