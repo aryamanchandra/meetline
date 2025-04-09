@@ -19,6 +19,23 @@ export default function MeetingPage({ params }) {
     { value: "Asia/Tokyo", label: "Japan Standard Time (JST) - Tokyo" }
   ];
   
+  // Common hour presets
+  const hourPresets = [
+    { name: "Work Hours (9-5)", start: "09:00", end: "17:00" },
+    { name: "Morning (8-12)", start: "08:00", end: "12:00" },
+    { name: "Afternoon (13-17)", start: "13:00", end: "17:00" },
+    { name: "Evening (18-22)", start: "18:00", end: "22:00" },
+    { name: "Full Day", start: "00:00", end: "23:59" }
+  ];
+  
+  // Availability modes
+  const AVAILABILITY_MODES = {
+    NONE: 'none',
+    FULL_DAY: 'full_day',
+    PRESET_HOURS: 'preset_hours',
+    CUSTOM_HOURS: 'custom_hours'
+  };
+  
   // Mocked meeting data for demo purposes
   const [meeting, setMeeting] = useState({
     id,
@@ -120,11 +137,100 @@ export default function MeetingPage({ params }) {
     // In a real app, you would call an API to schedule the meeting
   };
   
+  // State for user availability preferences
+  const [userAvailability, setUserAvailability] = useState({
+    Monday: { mode: AVAILABILITY_MODES.PRESET_HOURS, start: "09:00", end: "17:00" },
+    Tuesday: { mode: AVAILABILITY_MODES.PRESET_HOURS, start: "09:00", end: "17:00" },
+    Wednesday: { mode: AVAILABILITY_MODES.PRESET_HOURS, start: "09:00", end: "17:00" },
+    Thursday: { mode: AVAILABILITY_MODES.PRESET_HOURS, start: "09:00", end: "17:00" },
+    Friday: { mode: AVAILABILITY_MODES.PRESET_HOURS, start: "09:00", end: "17:00" },
+    Saturday: { mode: AVAILABILITY_MODES.NONE, start: "", end: "" },
+    Sunday: { mode: AVAILABILITY_MODES.NONE, start: "", end: "" }
+  });
+  
+  // Selected preset for quick application
+  const [selectedPreset, setSelectedPreset] = useState(hourPresets[0]);
+  
+  // Mode for batch editing (which days to apply changes to)
+  const [batchEditMode, setBatchEditMode] = useState("weekdays"); // weekdays, weekends, all
+  
+  // Function to update availability for a single day
+  const updateDayAvailability = (day, mode, start = "", end = "") => {
+    setUserAvailability(prev => ({
+      ...prev,
+      [day]: { mode, start, end }
+    }));
+  };
+  
+  // Function to apply preset to multiple days
+  const applyPresetToMultipleDays = () => {
+    const daysToUpdate = 
+      batchEditMode === "weekdays" ? ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] :
+      batchEditMode === "weekends" ? ["Saturday", "Sunday"] :
+      days; // all
+    
+    const newAvailability = { ...userAvailability };
+    
+    daysToUpdate.forEach(day => {
+      if (selectedPreset.name === "Full Day") {
+        newAvailability[day] = { 
+          mode: AVAILABILITY_MODES.FULL_DAY, 
+          start: selectedPreset.start, 
+          end: selectedPreset.end 
+        };
+      } else {
+        newAvailability[day] = { 
+          mode: AVAILABILITY_MODES.PRESET_HOURS, 
+          start: selectedPreset.start, 
+          end: selectedPreset.end 
+        };
+      }
+    });
+    
+    setUserAvailability(newAvailability);
+  };
+  
+  // Clear availability for multiple days
+  const clearAvailabilityForMultipleDays = () => {
+    const daysToUpdate = 
+      batchEditMode === "weekdays" ? ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] :
+      batchEditMode === "weekends" ? ["Saturday", "Sunday"] :
+      days; // all
+    
+    const newAvailability = { ...userAvailability };
+    
+    daysToUpdate.forEach(day => {
+      newAvailability[day] = { mode: AVAILABILITY_MODES.NONE, start: "", end: "" };
+    });
+    
+    setUserAvailability(newAvailability);
+  };
+  
+  // Determine if a time slot is within the user's availability
+  const isTimeInUserAvailability = (day, time) => {
+    const dayAvailability = userAvailability[day];
+    
+    if (dayAvailability.mode === AVAILABILITY_MODES.NONE) {
+      return false;
+    }
+    
+    if (dayAvailability.mode === AVAILABILITY_MODES.FULL_DAY) {
+      return true;
+    }
+    
+    // For preset or custom hours, check if time is within range
+    if (dayAvailability.start && dayAvailability.end) {
+      return time >= dayAvailability.start && time <= dayAvailability.end;
+    }
+    
+    return false;
+  };
+  
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 py-12">
+    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="bg-white rounded-2xl shadow-md border-t-4 border-blue-500 overflow-hidden mb-8">
+        <div className="bg-white rounded-2xl shadow-xl border-t-4 border-blue-500 overflow-hidden mb-8">
           <div className="px-8 py-6">
             <div className="flex flex-col md:flex-row justify-between">
               <div>
@@ -156,10 +262,28 @@ export default function MeetingPage({ params }) {
           </div>
         </div>
         
+        {/* Set Your Availability Banner */}
+        <div className="mb-8 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl shadow-lg overflow-hidden">
+          <div className="px-6 py-6 sm:px-8 sm:py-8 flex flex-col sm:flex-row justify-between items-center">
+            <div className="mb-4 sm:mb-0 text-center sm:text-left">
+              <h2 className="text-white text-xl font-bold mb-2">Set Your Availability</h2>
+              <p className="text-blue-100 max-w-md">
+                Let others know when you're free. Your input helps find the perfect meeting time for everyone.
+              </p>
+            </div>
+            <Link 
+              href={`/meeting/${id}/availability`} 
+              className="px-6 py-3 bg-white text-blue-600 font-medium rounded-xl shadow-sm hover:shadow-md transition-all transform hover:-translate-y-1"
+            >
+              Manage Availability
+            </Link>
+          </div>
+        </div>
+        
         {/* Controls - Timezone Selection and Participant Filtering */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           {/* Timezone Selection */}
-          <div className="bg-white rounded-lg shadow p-4">
+          <div className="bg-white rounded-xl shadow-md p-6">
             <label htmlFor="timezone" className="block text-sm font-medium text-gray-700 mb-2">
               View Schedule in Timezone
             </label>
@@ -168,7 +292,7 @@ export default function MeetingPage({ params }) {
                 id="timezone"
                 value={selectedTimezone}
                 onChange={(e) => setSelectedTimezone(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white pr-10"
+                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white pr-10"
               >
                 {timezones.map(tz => (
                   <option key={tz.value} value={tz.value}>{tz.label}</option>
@@ -183,21 +307,21 @@ export default function MeetingPage({ params }) {
           </div>
           
           {/* Participant Selection Controls */}
-          <div className="bg-white rounded-lg shadow p-4">
-            <div className="flex justify-between items-center mb-2">
+          <div className="bg-white rounded-xl shadow-md p-6">
+            <div className="flex justify-between items-center mb-3">
               <label className="block text-sm font-medium text-gray-700">
                 Filter Participants
               </label>
               <div className="flex space-x-2">
                 <button 
                   onClick={() => toggleAllParticipants(true)}
-                  className="text-xs px-2 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition-colors"
+                  className="text-xs px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100 transition-colors"
                 >
                   Select All
                 </button>
                 <button 
                   onClick={() => toggleAllParticipants(false)}
-                  className="text-xs px-2 py-1 bg-gray-50 text-gray-600 rounded hover:bg-gray-100 transition-colors"
+                  className="text-xs px-3 py-1.5 bg-gray-50 text-gray-600 rounded-full hover:bg-gray-100 transition-colors"
                 >
                   Deselect All
                 </button>
@@ -210,8 +334,8 @@ export default function MeetingPage({ params }) {
                   onClick={() => toggleParticipantSelection(participant.id)}
                   className={`text-xs px-3 py-1.5 rounded-full flex items-center transition-colors ${
                     participant.selected 
-                      ? 'bg-blue-100 text-blue-800 hover:bg-blue-200' 
-                      : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                      ? 'bg-blue-100 text-blue-800 hover:bg-blue-200 border border-blue-200' 
+                      : 'bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-200'
                   }`}
                 >
                   <span className="mr-1.5">{participant.name}</span>
@@ -230,36 +354,36 @@ export default function MeetingPage({ params }) {
           </div>
         </div>
         
-        {/* Heatmap Legend */}
-        <div className="bg-white rounded-lg shadow p-4 mb-6 flex items-center justify-between">
-          <div className="text-lg font-medium text-gray-700">
-            Availability Heatmap
-            <span className="text-sm font-normal text-gray-500 ml-2">
-              (Viewing in {timezones.find(tz => tz.value === selectedTimezone)?.label})
-            </span>
-          </div>
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center">
-              <div className="w-4 h-4 bg-gray-100 rounded mr-2"></div>
-              <span className="text-sm text-gray-600">No availability</span>
+        {/* Heatmap Title and Legend */}
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold text-gray-800 mb-3">Availability Heatmap</h2>
+          <div className="bg-white rounded-xl shadow-md p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="text-gray-600">
+              Viewing in {timezones.find(tz => tz.value === selectedTimezone)?.label}
             </div>
-            <div className="flex items-center">
-              <div className="w-4 h-4 bg-green-100 rounded mr-2"></div>
-              <span className="text-sm text-gray-600">Low availability</span>
-            </div>
-            <div className="flex items-center">
-              <div className="w-4 h-4 bg-green-300 rounded mr-2"></div>
-              <span className="text-sm text-gray-600">Medium availability</span>
-            </div>
-            <div className="flex items-center">
-              <div className="w-4 h-4 bg-green-500 rounded mr-2"></div>
-              <span className="text-sm text-gray-600">High availability</span>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex items-center">
+                <div className="w-4 h-4 bg-gray-100 rounded mr-2"></div>
+                <span className="text-sm text-gray-600">No availability</span>
+              </div>
+              <div className="flex items-center">
+                <div className="w-4 h-4 bg-green-100 rounded mr-2"></div>
+                <span className="text-sm text-gray-600">Low availability</span>
+              </div>
+              <div className="flex items-center">
+                <div className="w-4 h-4 bg-green-300 rounded mr-2"></div>
+                <span className="text-sm text-gray-600">Medium availability</span>
+              </div>
+              <div className="flex items-center">
+                <div className="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                <span className="text-sm text-gray-600">High availability</span>
+              </div>
             </div>
           </div>
         </div>
         
         {/* Heatmap */}
-        <div className="bg-white rounded-xl shadow-md overflow-auto mb-8">
+        <div className="bg-white rounded-xl shadow-xl overflow-auto mb-8">
           <div className="min-w-[1000px]">
             {/* Header row with days */}
             <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b">
@@ -323,7 +447,7 @@ export default function MeetingPage({ params }) {
         
         {/* Selected time info */}
         {selectedSlot && (
-          <div className="bg-white rounded-xl shadow-md p-6 mb-8">
+          <div className="bg-white rounded-xl shadow-xl p-6 mb-8">
             <h2 className="text-xl font-semibold text-gray-800 mb-4">Selected Time Slot</h2>
             <div className="flex flex-col md:flex-row md:items-center justify-between">
               <div className="mb-4 md:mb-0">
@@ -346,7 +470,7 @@ export default function MeetingPage({ params }) {
         )}
         
         {/* Participants List with Selection Controls */}
-        <div className="bg-white rounded-xl shadow-md overflow-hidden">
+        <div className="bg-white rounded-xl shadow-xl overflow-hidden mb-8">
           <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
             <h2 className="text-xl font-semibold text-gray-800">Participants</h2>
             <div className="text-sm text-gray-500">{getSelectedParticipants().length} of {meeting.participants.length} selected</div>
@@ -358,7 +482,7 @@ export default function MeetingPage({ params }) {
                   key={participant.id} 
                   className={`bg-gray-50 rounded-lg p-4 transition-colors border-2 ${
                     participant.selected ? 'border-blue-100' : 'border-transparent'
-                  }`}
+                  } hover:shadow-md`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center">
@@ -414,7 +538,7 @@ export default function MeetingPage({ params }) {
         
         {/* Create your own meeting button */}
         <div className="mt-8 text-center">
-          <div className="bg-blue-600 rounded-xl shadow-lg hover:shadow-xl transition-all p-6 mb-4">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl shadow-lg hover:shadow-xl transition-all p-6 mb-4">
             <h3 className="text-white text-xl font-bold mb-2">Elevate Your Scheduling Experience</h3>
             <p className="text-blue-100 mb-4">Discover the power of seamless coordination with Timely</p>
             <Link href="/create-meeting" className="inline-flex items-center px-6 py-3 bg-white text-blue-700 font-medium rounded-lg hover:bg-blue-50 transition-all">
