@@ -1,5 +1,5 @@
 "use client";
-
+import axios from 'axios';
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -7,8 +7,10 @@ import Link from "next/link";
 export default function CreateMeeting() {
   const router = useRouter();
   const [formData, setFormData] = useState({
-    title: '',
-    description: '',
+    name: '',
+    email: '',
+    meetingname: '',
+    aboutmeeting: '',
     duration: 30,
     dateRange: {
       start: '',
@@ -21,6 +23,7 @@ export default function CreateMeeting() {
   });
   
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
   
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -41,17 +44,47 @@ export default function CreateMeeting() {
     }
   };
   
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError('');
     
-    // In a real app, you would post this data to your API
-    // For demo purposes, we'll just create a mock meeting ID and redirect
-    setTimeout(() => {
-      // Generate a random meeting ID
-      const meetingId = Math.random().toString(36).substring(2, 10);
-      router.push(`/meeting/${meetingId}`);
-    }, 1000);
+    try {
+      // Prepare the data according to what the backend expects
+      const meetingData = {
+        name: formData.name,
+        email: formData.email,
+        meetingname: formData.meetingname,
+        aboutmeeting: formData.aboutmeeting,
+        duration: formData.duration,
+        dateRange: formData.dateRange,
+        timeRange: formData.timeRange
+      };
+      
+      // Send data to our Next.js API route
+      const response = await axios.post('/api/create-meeting', meetingData);
+      
+      // With axios, the response is in response.data
+      const result = response.data;
+      
+      // Redirect to the meeting page
+      router.push(`/meeting/${result.id || result._id}`);
+    } catch (error) {
+      console.error('Error creating meeting:', error);
+      
+      // Extract meaningful error message
+      let errorMessage = 'Failed to create meeting. Please try again.';
+      
+      if (error.response) {
+        // The error has a response from the server
+        errorMessage = error.response.data?.error || 
+                      error.response.data?.message || 
+                      `Error ${error.response.status}: ${error.response.statusText}`;
+      }
+      
+      setError(errorMessage);
+      setIsSubmitting(false);
+    }
   };
   
   return (
@@ -63,17 +96,56 @@ export default function CreateMeeting() {
             <p className="text-gray-500 mt-1">Fill in the details to schedule your meeting</p>
           </div>
           
+          {error && (
+            <div className="mx-8 mt-6 p-4 bg-red-50 text-red-700 rounded-lg">
+              {error}
+            </div>
+          )}
+          
           <form onSubmit={handleSubmit} className="px-8 py-6 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                  Your Name
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  required
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="John Doe"
+                />
+              </div>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                  Your Email
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="john@example.com"
+                />
+              </div>
+            </div>
+            
             <div>
-              <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="meetingname" className="block text-sm font-medium text-gray-700 mb-1">
                 Meeting Title
               </label>
               <input
                 type="text"
-                id="title"
-                name="title"
+                id="meetingname"
+                name="meetingname"
                 required
-                value={formData.title}
+                value={formData.meetingname}
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Weekly Team Sync"
@@ -81,14 +153,14 @@ export default function CreateMeeting() {
             </div>
             
             <div>
-              <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="aboutmeeting" className="block text-sm font-medium text-gray-700 mb-1">
                 Description
               </label>
               <textarea
-                id="description"
-                name="description"
+                id="aboutmeeting"
+                name="aboutmeeting"
                 rows="3"
-                value={formData.description}
+                value={formData.aboutmeeting}
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Discuss project progress and next steps"
