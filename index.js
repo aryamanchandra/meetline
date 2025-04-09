@@ -3,8 +3,8 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
-const meetingRoutes = require('./routes/meetingRoutes');
-const availabilityRoutes = require('./routes/availabilityRoutes');
+const meetingRoutes = require('./routes/meetingRoute');
+const availabilityRoutes = require('./routes/availabilityRoute');
 
 dotenv.config();
 
