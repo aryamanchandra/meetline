@@ -1,5 +1,5 @@
 "use client";
-import axios from 'axios';
+import axios from "axios";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -7,49 +7,69 @@ import Link from "next/link";
 export default function CreateMeeting() {
   const router = useRouter();
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    meetingname: '',
-    aboutmeeting: '',
+    name: "",
+    email: "",
+    meetingname: "",
+    aboutmeeting: "",
     duration: 30,
-    dateRange: {
-      start: '',
-      end: ''
+    weekdays: {
+      Monday: false,
+      Tuesday: false,
+      Wednesday: false,
+      Thursday: false,
+      Friday: false,
+      Saturday: false,
+      Sunday: false,
     },
     timeRange: {
-      start: '09:00',
-      end: '17:00'
-    }
+      start: "09:00",
+      end: "17:00",
+    },
   });
-  
+
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState('');
-  
+  const [error, setError] = useState("");
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (name.includes('.')) {
-      const [parent, child] = name.split('.');
+    if (name.includes(".")) {
+      const [parent, child] = name.split(".");
       setFormData({
         ...formData,
         [parent]: {
           ...formData[parent],
-          [child]: value
-        }
+          [child]: value,
+        },
       });
     } else {
       setFormData({
         ...formData,
-        [name]: value
+        [name]: value,
       });
     }
   };
-  
+
+  const toggleWeekday = (day) => {
+    setFormData({
+      ...formData,
+      weekdays: {
+        ...formData.weekdays,
+        [day]: !formData.weekdays[day],
+      },
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setError('');
-    
+    setError("");
+
     try {
+      // Get selected weekdays as an array
+      const selectedWeekdays = Object.keys(formData.weekdays).filter(
+        (day) => formData.weekdays[day]
+      );
+
       // Prepare the data according to what the backend expects
       const meetingData = {
         name: formData.name,
@@ -57,55 +77,66 @@ export default function CreateMeeting() {
         meetingname: formData.meetingname,
         aboutmeeting: formData.aboutmeeting,
         duration: formData.duration,
-        dateRange: formData.dateRange,
-        timeRange: formData.timeRange
+        weekdays: selectedWeekdays,
+        timeRange: formData.timeRange,
       };
-      
+
       // Send data to our Next.js API route
-      const response = await axios.post('http://localhost:3001/meeting/create-meeting', meetingData);
-      
+      const response = await axios.post(
+        "http://localhost:3001/meeting/create-meeting",
+        meetingData
+      );
+
       // With axios, the response is in response.data
       const result = response.data;
-      
+
       // Redirect to the meeting page
       router.push(`/meeting/${result.id || result._id}`);
     } catch (error) {
-      console.error('Error creating meeting:', error);
-      
+      console.error("Error creating meeting:", error);
+
       // Extract meaningful error message
-      let errorMessage = 'Failed to create meeting. Please try again.';
-      
+      let errorMessage = "Failed to create meeting. Please try again.";
+
       if (error.response) {
         // The error has a response from the server
-        errorMessage = error.response.data?.error || 
-                      error.response.data?.message || 
-                      `Error ${error.response.status}: ${error.response.statusText}`;
+        errorMessage =
+          error.response.data?.error ||
+          error.response.data?.message ||
+          `Error ${error.response.status}: ${error.response.statusText}`;
       }
-      
+
       setError(errorMessage);
       setIsSubmitting(false);
     }
   };
-  
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 py-12">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-2xl shadow-md overflow-hidden">
           <div className="px-8 py-6 border-b border-gray-100">
-            <h1 className="text-2xl font-bold text-gray-800">Create a New Meeting</h1>
-            <p className="text-gray-500 mt-1">Fill in the details to schedule your meeting</p>
+            <h1 className="text-2xl font-bold text-gray-800">
+              Create a New Meeting
+            </h1>
+            <p className="text-gray-500 mt-1">
+              Fill in the details to schedule your meeting
+            </p>
           </div>
-          
+
           {error && (
             <div className="mx-8 mt-6 p-4 bg-red-50 text-red-700 rounded-lg">
               {error}
             </div>
           )}
-          
+
           <form onSubmit={handleSubmit} className="px-8 py-6 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="name"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Your Name
                 </label>
                 <input
@@ -120,7 +151,10 @@ export default function CreateMeeting() {
                 />
               </div>
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Your Email
                 </label>
                 <input
@@ -135,9 +169,12 @@ export default function CreateMeeting() {
                 />
               </div>
             </div>
-            
+
             <div>
-              <label htmlFor="meetingname" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="meetingname"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Meeting Title
               </label>
               <input
@@ -151,9 +188,12 @@ export default function CreateMeeting() {
                 placeholder="Weekly Team Sync"
               />
             </div>
-            
+
             <div>
-              <label htmlFor="aboutmeeting" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="aboutmeeting"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Description
               </label>
               <textarea
@@ -166,9 +206,12 @@ export default function CreateMeeting() {
                 placeholder="Discuss project progress and next steps"
               ></textarea>
             </div>
-            
+
             <div>
-              <label htmlFor="duration" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="duration"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Meeting Duration
               </label>
               <select
@@ -186,41 +229,36 @@ export default function CreateMeeting() {
                 <option value="120">2 hours</option>
               </select>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label htmlFor="dateRange.start" className="block text-sm font-medium text-gray-700 mb-1">
-                  Start Date
-                </label>
-                <input
-                  type="date"
-                  id="dateRange.start"
-                  name="dateRange.start"
-                  required
-                  value={formData.dateRange.start}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor="dateRange.end" className="block text-sm font-medium text-gray-700 mb-1">
-                  End Date
-                </label>
-                <input
-                  type="date"
-                  id="dateRange.end"
-                  name="dateRange.end"
-                  required
-                  value={formData.dateRange.end}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                Available Days
+              </label>
+              <div className="flex flex-wrap gap-3 justify-center sm:justify-start">
+                {Object.keys(formData.weekdays).map((day) => (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => toggleWeekday(day)}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center text-sm font-medium transition-all ${
+                      formData.weekdays[day]
+                        ? "bg-blue-600 text-white shadow-md"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    }`}
+                    aria-pressed={formData.weekdays[day]}
+                  >
+                    {day.substring(0, 1)}
+                  </button>
+                ))}
               </div>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="timeRange.start" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="timeRange.start"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Earliest Start Time
                 </label>
                 <input
@@ -234,7 +272,10 @@ export default function CreateMeeting() {
                 />
               </div>
               <div>
-                <label htmlFor="timeRange.end" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="timeRange.end"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Latest End Time
                 </label>
                 <input
@@ -248,9 +289,9 @@ export default function CreateMeeting() {
                 />
               </div>
             </div>
-            
+
             <div className="pt-4 flex justify-end">
-              <Link 
+              <Link
                 href="/"
                 className="px-6 py-3 mr-4 border border-gray-200 text-gray-700 font-medium rounded-xl hover:bg-gray-50 transition-all"
               >
@@ -261,7 +302,7 @@ export default function CreateMeeting() {
                 disabled={isSubmitting}
                 className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium rounded-xl shadow-sm transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-70"
               >
-                {isSubmitting ? 'Creating...' : 'Create Meeting'}
+                {isSubmitting ? "Creating..." : "Create Meeting"}
               </button>
             </div>
           </form>
