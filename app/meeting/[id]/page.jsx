@@ -56,6 +56,15 @@ export default function MeetingPage({ params }) {
   // Current timezone selection
   const [selectedTimezone, setSelectedTimezone] = useState("UTC");
   
+  // Role filtering
+  const [selectedRoles, setSelectedRoles] = useState({
+    "Product Manager": true,
+    "Developer": true,
+    "Designer": true,
+    "Marketing": true,
+    "Sales": true
+  });
+  
   // Days of the week for our heatmap
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   
@@ -70,49 +79,46 @@ export default function MeetingPage({ params }) {
   // Higher numbers = more people available
   const [heatmapData, setHeatmapData] = useState({});
   
-  // Get selected participants 
-  const getSelectedParticipants = () => {
-    return meeting.participants.filter(p => p.selected);
+  // Get participants filtered by selected roles
+  const getFilteredParticipants = () => {
+    return meeting.participants.filter(p => selectedRoles[p.role]);
   };
   
-  // Toggle participant selection
-  const toggleParticipantSelection = (participantId) => {
-    const updatedParticipants = meeting.participants.map(p => 
-      p.id === participantId ? { ...p, selected: !p.selected } : p
-    );
-    
-    setMeeting({
-      ...meeting,
-      participants: updatedParticipants
+  // Toggle role selection
+  const toggleRoleSelection = (role) => {
+    setSelectedRoles({
+      ...selectedRoles,
+      [role]: !selectedRoles[role]
     });
   };
   
-  // Select/deselect all participants
-  const toggleAllParticipants = (selectAll) => {
-    const updatedParticipants = meeting.participants.map(p => ({
-      ...p,
-      selected: selectAll
-    }));
-    
-    setMeeting({
-      ...meeting,
-      participants: updatedParticipants
+  // Select/deselect all roles
+  const toggleAllRoles = (selectAll) => {
+    const updatedRoles = {};
+    Object.keys(selectedRoles).forEach(role => {
+      updatedRoles[role] = selectAll;
     });
+    setSelectedRoles(updatedRoles);
+  };
+  
+  // Get all unique roles
+  const getAllRoles = () => {
+    return [...new Set(meeting.participants.map(p => p.role))];
   };
   
   useEffect(() => {
     // In a real app, you would fetch this data from an API
     // and calculate availability based on the selected timezone
     const generateMockHeatmap = () => {
-      const selectedParticipants = getSelectedParticipants();
+      const filteredParticipants = getFilteredParticipants();
       const data = {};
       days.forEach(day => {
         data[day] = {};
         timeSlots.forEach(time => {
-          // Random availability between 0-selected participants count
+          // Random availability between 0-filtered participants count
           // In a real app, this would be calculated based on participant availability and time zones
-          data[day][time] = selectedParticipants.length > 0 
-            ? Math.floor(Math.random() * (selectedParticipants.length + 1))
+          data[day][time] = filteredParticipants.length > 0 
+            ? Math.floor(Math.random() * (filteredParticipants.length + 1))
             : 0;
         });
       });
@@ -120,7 +126,7 @@ export default function MeetingPage({ params }) {
     };
     
     setHeatmapData(generateMockHeatmap());
-  }, [meeting.participants, selectedTimezone]);
+  }, [selectedRoles, selectedTimezone]);
   
   // Handle slot selection
   const [selectedSlot, setSelectedSlot] = useState(null);
@@ -244,16 +250,16 @@ export default function MeetingPage({ params }) {
                 </div>
               </div>
               <div className="mt-4 md:mt-0 flex items-center">
-                <span className="text-gray-600 font-medium mr-2">{getSelectedParticipants().length} of {meeting.participants.length} Participants</span>
+                <span className="text-gray-600 font-medium mr-2">{getFilteredParticipants().length} of {meeting.participants.length} Participants</span>
                 <div className="flex -space-x-2">
-                  {getSelectedParticipants().slice(0, 3).map((participant, index) => (
+                  {getFilteredParticipants().slice(0, 3).map((participant, index) => (
                     <div key={index} className="h-8 w-8 rounded-full bg-blue-200 border-2 border-white flex items-center justify-center text-blue-800 font-medium text-xs">
                       {participant.name.charAt(0)}
                     </div>
                   ))}
-                  {getSelectedParticipants().length > 3 && (
+                  {getFilteredParticipants().length > 3 && (
                     <div className="h-8 w-8 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-gray-600 font-medium text-xs">
-                      +{getSelectedParticipants().length - 3}
+                      +{getFilteredParticipants().length - 3}
                     </div>
                   )}
                 </div>
@@ -280,7 +286,7 @@ export default function MeetingPage({ params }) {
           </div>
         </div>
         
-        {/* Controls - Timezone Selection and Participant Filtering */}
+        {/* Controls - Timezone Selection and Role Filtering */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           {/* Timezone Selection */}
           <div className="bg-white rounded-xl shadow-md p-6">
@@ -306,21 +312,21 @@ export default function MeetingPage({ params }) {
             </div>
           </div>
           
-          {/* Participant Selection Controls */}
+          {/* Role Selection Controls */}
           <div className="bg-white rounded-xl shadow-md p-6">
             <div className="flex justify-between items-center mb-3">
               <label className="block text-sm font-medium text-gray-700">
-                Filter Participants
+                Filter by Role
               </label>
               <div className="flex space-x-2">
                 <button 
-                  onClick={() => toggleAllParticipants(true)}
+                  onClick={() => toggleAllRoles(true)}
                   className="text-xs px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100 transition-colors"
                 >
                   Select All
                 </button>
                 <button 
-                  onClick={() => toggleAllParticipants(false)}
+                  onClick={() => toggleAllRoles(false)}
                   className="text-xs px-3 py-1.5 bg-gray-50 text-gray-600 rounded-full hover:bg-gray-100 transition-colors"
                 >
                   Deselect All
@@ -328,18 +334,18 @@ export default function MeetingPage({ params }) {
               </div>
             </div>
             <div className="flex flex-wrap gap-2 max-h-20 overflow-y-auto">
-              {meeting.participants.map(participant => (
+              {getAllRoles().map(role => (
                 <button 
-                  key={participant.id}
-                  onClick={() => toggleParticipantSelection(participant.id)}
+                  key={role}
+                  onClick={() => toggleRoleSelection(role)}
                   className={`text-xs px-3 py-1.5 rounded-full flex items-center transition-colors ${
-                    participant.selected 
+                    selectedRoles[role] 
                       ? 'bg-blue-100 text-blue-800 hover:bg-blue-200 border border-blue-200' 
                       : 'bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-200'
                   }`}
                 >
-                  <span className="mr-1.5">{participant.name}</span>
-                  {participant.selected ? (
+                  <span className="mr-1.5">{role}</span>
+                  {selectedRoles[role] ? (
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
@@ -408,9 +414,9 @@ export default function MeetingPage({ params }) {
                   {time}
                 </div>
                 {days.map(day => {
-                  const selectedParticipants = getSelectedParticipants();
+                  const filteredParticipants = getFilteredParticipants();
                   const count = heatmapData[day]?.[time] || 0;
-                  const maxCount = selectedParticipants.length;
+                  const maxCount = filteredParticipants.length;
                   // Calculate opacity based on availability
                   const opacity = maxCount === 0 || count === 0 ? 0 : Math.max(0.2, count / maxCount);
                   const isSelected = selectedSlot && selectedSlot.day === day && selectedSlot.time === time;
@@ -456,7 +462,7 @@ export default function MeetingPage({ params }) {
                   <span className="text-gray-500 ml-2">({timezones.find(tz => tz.value === selectedTimezone)?.label})</span>
                 </p>
                 <p className="text-sm text-gray-500">
-                  {selectedSlot.count} out of {getSelectedParticipants().length} participants available
+                  {selectedSlot.count} out of {getFilteredParticipants().length} participants available
                 </p>
               </div>
               <button
@@ -469,69 +475,42 @@ export default function MeetingPage({ params }) {
           </div>
         )}
         
-        {/* Participants List with Selection Controls */}
+        {/* Participants List (Read-Only) */}
         <div className="bg-white rounded-xl shadow-xl overflow-hidden mb-8">
-          <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+          <div className="px-6 py-4 border-b border-gray-100">
             <h2 className="text-xl font-semibold text-gray-800">Participants</h2>
-            <div className="text-sm text-gray-500">{getSelectedParticipants().length} of {meeting.participants.length} selected</div>
           </div>
           <div className="p-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {meeting.participants.map((participant) => (
-                <div 
-                  key={participant.id} 
-                  className={`bg-gray-50 rounded-lg p-4 transition-colors border-2 ${
-                    participant.selected ? 'border-blue-100' : 'border-transparent'
-                  } hover:shadow-md`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center">
+              {meeting.participants.map((participant) => {
+                const isIncluded = selectedRoles[participant.role];
+                return (
+                  <div 
+                    key={participant.id} 
+                    className={`bg-gray-50 rounded-lg p-4 transition-colors ${
+                      isIncluded ? 'border-l-4 border-blue-500' : 'border-l-4 border-gray-200'
+                    }`}
+                  >
+                    <div className="flex items-center mb-2">
                       <div className={`h-10 w-10 rounded-full flex items-center justify-center text-white font-medium mr-3 ${
-                        participant.selected ? 'bg-blue-500' : 'bg-gray-300'
+                        isIncluded ? 'bg-blue-500' : 'bg-gray-300'
                       }`}>
                         {participant.name.charAt(0)}
                       </div>
                       <div>
                         <h3 className="font-medium text-gray-800">{participant.name}</h3>
-                        <p className="text-sm text-gray-500">{participant.role}</p>
+                        <p className={`text-sm ${isIncluded ? 'text-blue-600 font-medium' : 'text-gray-500'}`}>{participant.role}</p>
                       </div>
                     </div>
-                    <button 
-                      onClick={() => toggleParticipantSelection(participant.id)}
-                      className={`h-6 w-6 rounded-full flex items-center justify-center transition-colors ${
-                        participant.selected 
-                          ? 'bg-blue-100 text-blue-600 hover:bg-blue-200' 
-                          : 'bg-gray-200 text-gray-500 hover:bg-gray-300'
-                      }`}
-                    >
-                      {participant.selected ? (
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                      ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                        </svg>
-                      )}
-                    </button>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="text-sm text-gray-600 flex items-center">
+                    <div className="text-sm text-gray-600 flex items-center mt-2">
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       {participant.timezone.replace('_', ' ')}
                     </div>
-                    <div className={`text-xs px-2 py-0.5 rounded ${
-                      participant.selected 
-                        ? 'bg-blue-100 text-blue-800' 
-                        : 'bg-gray-200 text-gray-500'
-                    }`}>
-                      {participant.selected ? 'Included' : 'Excluded'}
-                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
