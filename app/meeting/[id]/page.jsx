@@ -212,6 +212,14 @@ export default function MeetingPage({ params }) {
     setUserAvailability(newAvailability);
   };
   
+  // State to track if participants list is visible
+  const [isParticipantsVisible, setIsParticipantsVisible] = useState(false);
+  
+  // Toggle participants list visibility
+  const toggleParticipantsVisibility = () => {
+    setIsParticipantsVisible(!isParticipantsVisible);
+  };
+  
   // Determine if a time slot is within the user's availability
   const isTimeInUserAvailability = (day, time) => {
     const dayAvailability = userAvailability[day];
@@ -475,44 +483,66 @@ export default function MeetingPage({ params }) {
           </div>
         )}
         
-        {/* Participants List (Read-Only) */}
+        {/* Participants List (Read-Only) with Toggle */}
         <div className="bg-white rounded-xl shadow-xl overflow-hidden mb-8">
-          <div className="px-6 py-4 border-b border-gray-100">
+          <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
             <h2 className="text-xl font-semibold text-gray-800">Participants</h2>
+            <button 
+              onClick={toggleParticipantsVisibility}
+              className="flex items-center text-gray-500 hover:text-blue-600 transition-colors"
+            >
+              {isParticipantsVisible ? (
+                <>
+                  <span className="mr-2 text-sm">Hide</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </>
+              ) : (
+                <>
+                  <span className="mr-2 text-sm">Show</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clipRule="evenodd" />
+                  </svg>
+                </>
+              )}
+            </button>
           </div>
-          <div className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {meeting.participants.map((participant) => {
-                const isIncluded = selectedRoles[participant.role];
-                return (
-                  <div 
-                    key={participant.id} 
-                    className={`bg-gray-50 rounded-lg p-4 transition-colors ${
-                      isIncluded ? 'border-l-4 border-blue-500' : 'border-l-4 border-gray-200'
-                    }`}
-                  >
-                    <div className="flex items-center mb-2">
-                      <div className={`h-10 w-10 rounded-full flex items-center justify-center text-white font-medium mr-3 ${
-                        isIncluded ? 'bg-blue-500' : 'bg-gray-300'
-                      }`}>
-                        {participant.name.charAt(0)}
+          {isParticipantsVisible && (
+            <div className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {meeting.participants.map((participant) => {
+                  const isIncluded = selectedRoles[participant.role];
+                  return (
+                    <div 
+                      key={participant.id} 
+                      className={`bg-gray-50 rounded-lg p-4 transition-colors ${
+                        isIncluded ? 'border-l-4 border-blue-500' : 'border-l-4 border-gray-200'
+                      }`}
+                    >
+                      <div className="flex items-center mb-2">
+                        <div className={`h-10 w-10 rounded-full flex items-center justify-center text-white font-medium mr-3 ${
+                          isIncluded ? 'bg-blue-500' : 'bg-gray-300'
+                        }`}>
+                          {participant.name.charAt(0)}
+                        </div>
+                        <div>
+                          <h3 className="font-medium text-gray-800">{participant.name}</h3>
+                          <p className={`text-sm ${isIncluded ? 'text-blue-600 font-medium' : 'text-gray-500'}`}>{participant.role}</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-medium text-gray-800">{participant.name}</h3>
-                        <p className={`text-sm ${isIncluded ? 'text-blue-600 font-medium' : 'text-gray-500'}`}>{participant.role}</p>
+                      <div className="text-sm text-gray-600 flex items-center mt-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        {participant.timezone.replace('_', ' ')}
                       </div>
                     </div>
-                    <div className="text-sm text-gray-600 flex items-center mt-2">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      {participant.timezone.replace('_', ' ')}
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
         
         {/* Create your own meeting button */}
