@@ -8,6 +8,7 @@ const MeetingSchema = new mongoose.Schema({
   aboutmeeting: {type: String},
   id: { type: String, unique: true, default: () => uuidv4() },
   createdAt: { type: Date, default: Date.now }
+  
 });
 
 module.exports = mongoose.model("Meeting", MeetingSchema);
