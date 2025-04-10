@@ -8,6 +8,22 @@ export default function AvailabilityPage({ params }) {
   const { id } = params;
   const router = useRouter();
   
+  // Timezone options
+  const timezones = [
+    { value: "UTC", label: "UTC (Coordinated Universal Time)" },
+    { value: "America/New_York", label: "Eastern Time (ET) - New York" },
+    { value: "America/Chicago", label: "Central Time (CT) - Chicago" },
+    { value: "America/Denver", label: "Mountain Time (MT) - Denver" },
+    { value: "America/Los_Angeles", label: "Pacific Time (PT) - Los Angeles" },
+    { value: "Asia/Kolkata", label: "India Standard Time (IST) - Mumbai" },
+    { value: "Europe/London", label: "Greenwich Mean Time (GMT) - London" },
+    { value: "Europe/Paris", label: "Central European Time (CET) - Paris" },
+    { value: "Asia/Tokyo", label: "Japan Standard Time (JST) - Tokyo" }
+  ];
+  
+  // Selected timezone
+  const [selectedTimezone, setSelectedTimezone] = useState("UTC");
+  
   // Days of the week
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   
@@ -101,6 +117,16 @@ export default function AvailabilityPage({ params }) {
   // Save availability and return to meeting page
   const saveAvailability = () => {
     // In a real app, you would save the availability to the server
+    // along with the selected timezone
+    console.log("Saving availability with timezone:", selectedTimezone);
+    
+    // Example of what would be sent to the backend:
+    const dataToSend = {
+      availability: userAvailability,
+      timezone: selectedTimezone
+    };
+    
+    // For now, just navigate back
     router.push(`/meeting/${id}`);
   };
   
@@ -146,6 +172,29 @@ export default function AvailabilityPage({ params }) {
         <div className="text-center mb-8">
           <h2 className="text-2xl font-medium text-gray-900">Your Weekly Availability</h2>
           <p className="text-gray-500 mt-2">Set times when you're available for meetings</p>
+        </div>
+        
+        {/* Timezone Selection */}
+        <div className="mb-8 border border-gray-200 rounded-lg p-5">
+          <h3 className="text-sm font-medium text-gray-700 uppercase tracking-wider mb-4">Your Timezone</h3>
+          <div className="relative">
+            <select
+              id="timezone"
+              value={selectedTimezone}
+              onChange={(e) => setSelectedTimezone(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-black focus:border-black appearance-none bg-white pr-10"
+            >
+              {timezones.map(tz => (
+                <option key={tz.value} value={tz.value}>{tz.label}</option>
+              ))}
+            </select>
+            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+              </svg>
+            </div>
+          </div>
+          <p className="mt-2 text-sm text-gray-500">All times are set according to this timezone</p>
         </div>
         
         {/* Quick Actions */}

@@ -154,64 +154,6 @@ export default function MeetingPage({ params }) {
     Sunday: { mode: AVAILABILITY_MODES.NONE, start: "", end: "" }
   });
   
-  // Selected preset for quick application
-  const [selectedPreset, setSelectedPreset] = useState(hourPresets[0]);
-  
-  // Mode for batch editing (which days to apply changes to)
-  const [batchEditMode, setBatchEditMode] = useState("weekdays"); // weekdays, weekends, all
-  
-  // Function to update availability for a single day
-  const updateDayAvailability = (day, mode, start = "", end = "") => {
-    setUserAvailability(prev => ({
-      ...prev,
-      [day]: { mode, start, end }
-    }));
-  };
-  
-  // Function to apply preset to multiple days
-  const applyPresetToMultipleDays = () => {
-    const daysToUpdate = 
-      batchEditMode === "weekdays" ? ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] :
-      batchEditMode === "weekends" ? ["Saturday", "Sunday"] :
-      days; // all
-    
-    const newAvailability = { ...userAvailability };
-    
-    daysToUpdate.forEach(day => {
-      if (selectedPreset.name === "Full Day") {
-        newAvailability[day] = { 
-          mode: AVAILABILITY_MODES.FULL_DAY, 
-          start: selectedPreset.start, 
-          end: selectedPreset.end 
-        };
-      } else {
-        newAvailability[day] = { 
-          mode: AVAILABILITY_MODES.PRESET_HOURS, 
-          start: selectedPreset.start, 
-          end: selectedPreset.end 
-        };
-      }
-    });
-    
-    setUserAvailability(newAvailability);
-  };
-  
-  // Clear availability for multiple days
-  const clearAvailabilityForMultipleDays = () => {
-    const daysToUpdate = 
-      batchEditMode === "weekdays" ? ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] :
-      batchEditMode === "weekends" ? ["Saturday", "Sunday"] :
-      days; // all
-    
-    const newAvailability = { ...userAvailability };
-    
-    daysToUpdate.forEach(day => {
-      newAvailability[day] = { mode: AVAILABILITY_MODES.NONE, start: "", end: "" };
-    });
-    
-    setUserAvailability(newAvailability);
-  };
-  
   // State to track if participants list is visible
   const [isParticipantsVisible, setIsParticipantsVisible] = useState(false);
   
@@ -220,53 +162,30 @@ export default function MeetingPage({ params }) {
     setIsParticipantsVisible(!isParticipantsVisible);
   };
   
-  // Determine if a time slot is within the user's availability
-  const isTimeInUserAvailability = (day, time) => {
-    const dayAvailability = userAvailability[day];
-    
-    if (dayAvailability.mode === AVAILABILITY_MODES.NONE) {
-      return false;
-    }
-    
-    if (dayAvailability.mode === AVAILABILITY_MODES.FULL_DAY) {
-      return true;
-    }
-    
-    // For preset or custom hours, check if time is within range
-    if (dayAvailability.start && dayAvailability.end) {
-      return time >= dayAvailability.start && time <= dayAvailability.end;
-    }
-    
-    return false;
-  };
-  
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-5xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="bg-white rounded-2xl shadow-xl border-t-4 border-blue-500 overflow-hidden mb-8">
-          <div className="px-8 py-6">
+        <div className="border border-gray-200 rounded-lg overflow-hidden mb-8">
+          <div className="px-6 py-5">
             <div className="flex flex-col md:flex-row justify-between">
               <div>
-                <h1 className="text-2xl font-bold text-gray-800 mb-2">{meeting.title}</h1>
-                <p className="text-gray-600 mb-4">{meeting.description}</p>
-                <div className="flex items-center text-blue-600">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                  </svg>
-                  <p className="font-medium">Organized by: {meeting.organizer}</p>
+                <h1 className="text-xl font-medium text-gray-800 mb-2">{meeting.title}</h1>
+                <p className="text-gray-600 mb-3">{meeting.description}</p>
+                <div className="flex items-center text-gray-500 text-sm">
+                  <span className="font-medium">Organized by: {meeting.organizer}</span>
                 </div>
               </div>
               <div className="mt-4 md:mt-0 flex items-center">
-                <span className="text-gray-600 font-medium mr-2">{getFilteredParticipants().length} of {meeting.participants.length} Participants</span>
+                <span className="text-gray-600 mr-3">{getFilteredParticipants().length} participants</span>
                 <div className="flex -space-x-2">
                   {getFilteredParticipants().slice(0, 3).map((participant, index) => (
-                    <div key={index} className="h-8 w-8 rounded-full bg-blue-200 border-2 border-white flex items-center justify-center text-blue-800 font-medium text-xs">
+                    <div key={index} className="h-8 w-8 rounded-full bg-gray-100 border border-white flex items-center justify-center text-gray-600 font-medium text-xs">
                       {participant.name.charAt(0)}
                     </div>
                   ))}
                   {getFilteredParticipants().length > 3 && (
-                    <div className="h-8 w-8 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-gray-600 font-medium text-xs">
+                    <div className="h-8 w-8 rounded-full bg-gray-200 border border-white flex items-center justify-center text-gray-600 font-medium text-xs">
                       +{getFilteredParticipants().length - 3}
                     </div>
                   )}
@@ -277,17 +196,17 @@ export default function MeetingPage({ params }) {
         </div>
         
         {/* Set Your Availability Banner */}
-        <div className="mb-8 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl shadow-lg overflow-hidden">
-          <div className="px-6 py-6 sm:px-8 sm:py-8 flex flex-col sm:flex-row justify-between items-center">
-            <div className="mb-4 sm:mb-0 text-center sm:text-left">
-              <h2 className="text-white text-xl font-bold mb-2">Set Your Availability</h2>
-              <p className="text-blue-100 max-w-md">
-                Let others know when you're free. Your input helps find the perfect meeting time for everyone.
+        <div className="mb-8 border border-gray-200 rounded-lg overflow-hidden">
+          <div className="px-6 py-5 flex flex-col sm:flex-row justify-between items-center">
+            <div className="mb-4 sm:mb-0">
+              <h2 className="text-lg font-medium text-gray-800 mb-1">Set Your Availability</h2>
+              <p className="text-gray-500 text-sm">
+                Let others know when you're free to help find the best meeting time
               </p>
             </div>
             <Link 
               href={`/meeting/${id}/availability`} 
-              className="px-6 py-3 bg-white text-blue-600 font-medium rounded-xl shadow-sm hover:shadow-md transition-all transform hover:-translate-y-1"
+              className="px-4 py-2 bg-black text-white font-medium rounded-md hover:bg-gray-800"
             >
               Manage Availability
             </Link>
@@ -297,8 +216,8 @@ export default function MeetingPage({ params }) {
         {/* Controls - Timezone Selection and Role Filtering */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           {/* Timezone Selection */}
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <label htmlFor="timezone" className="block text-sm font-medium text-gray-700 mb-2">
+          <div className="border border-gray-200 rounded-lg p-5">
+            <label htmlFor="timezone" className="block text-sm font-medium text-gray-700 uppercase tracking-wider mb-3">
               View Schedule in Timezone
             </label>
             <div className="relative">
@@ -306,7 +225,7 @@ export default function MeetingPage({ params }) {
                 id="timezone"
                 value={selectedTimezone}
                 onChange={(e) => setSelectedTimezone(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white pr-10"
+                className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-black focus:border-black appearance-none bg-white pr-10"
               >
                 {timezones.map(tz => (
                   <option key={tz.value} value={tz.value}>{tz.label}</option>
@@ -321,47 +240,38 @@ export default function MeetingPage({ params }) {
           </div>
           
           {/* Role Selection Controls */}
-          <div className="bg-white rounded-xl shadow-md p-6">
+          <div className="border border-gray-200 rounded-lg p-5">
             <div className="flex justify-between items-center mb-3">
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-gray-700 uppercase tracking-wider">
                 Filter by Role
               </label>
               <div className="flex space-x-2">
                 <button 
                   onClick={() => toggleAllRoles(true)}
-                  className="text-xs px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100 transition-colors"
+                  className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200"
                 >
                   Select All
                 </button>
                 <button 
                   onClick={() => toggleAllRoles(false)}
-                  className="text-xs px-3 py-1.5 bg-gray-50 text-gray-600 rounded-full hover:bg-gray-100 transition-colors"
+                  className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200"
                 >
-                  Deselect All
+                  Clear All
                 </button>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 max-h-20 overflow-y-auto">
+            <div className="flex flex-wrap gap-2">
               {getAllRoles().map(role => (
                 <button 
                   key={role}
                   onClick={() => toggleRoleSelection(role)}
-                  className={`text-xs px-3 py-1.5 rounded-full flex items-center transition-colors ${
+                  className={`text-xs px-3 py-1.5 rounded border ${
                     selectedRoles[role] 
-                      ? 'bg-blue-100 text-blue-800 hover:bg-blue-200 border border-blue-200' 
-                      : 'bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-200'
+                      ? 'bg-gray-800 text-white border-gray-800' 
+                      : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-100'
                   }`}
                 >
-                  <span className="mr-1.5">{role}</span>
-                  {selectedRoles[role] ? (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                  ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                    </svg>
-                  )}
+                  {role}
                 </button>
               ))}
             </div>
@@ -370,44 +280,44 @@ export default function MeetingPage({ params }) {
         
         {/* Heatmap Title and Legend */}
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-3">Availability Heatmap</h2>
-          <div className="bg-white rounded-xl shadow-md p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="text-gray-600">
+          <h2 className="text-lg font-medium text-gray-800 mb-3">Availability Heatmap</h2>
+          <div className="border border-gray-200 rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="text-sm text-gray-600">
               Viewing in {timezones.find(tz => tz.value === selectedTimezone)?.label}
             </div>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center">
-                <div className="w-4 h-4 bg-gray-100 rounded mr-2"></div>
-                <span className="text-sm text-gray-600">No availability</span>
+                <div className="w-3 h-3 bg-gray-100 rounded mr-1"></div>
+                <span className="text-xs text-gray-600">None</span>
               </div>
               <div className="flex items-center">
-                <div className="w-4 h-4 bg-green-100 rounded mr-2"></div>
-                <span className="text-sm text-gray-600">Low availability</span>
+                <div className="w-3 h-3 bg-gray-300 rounded mr-1"></div>
+                <span className="text-xs text-gray-600">Low</span>
               </div>
               <div className="flex items-center">
-                <div className="w-4 h-4 bg-green-300 rounded mr-2"></div>
-                <span className="text-sm text-gray-600">Medium availability</span>
+                <div className="w-3 h-3 bg-gray-500 rounded mr-1"></div>
+                <span className="text-xs text-gray-600">Medium</span>
               </div>
               <div className="flex items-center">
-                <div className="w-4 h-4 bg-green-500 rounded mr-2"></div>
-                <span className="text-sm text-gray-600">High availability</span>
+                <div className="w-3 h-3 bg-gray-700 rounded mr-1"></div>
+                <span className="text-xs text-gray-600">High</span>
               </div>
             </div>
           </div>
         </div>
         
         {/* Heatmap */}
-        <div className="bg-white rounded-xl shadow-xl overflow-auto mb-8">
-          <div className="min-w-[1000px]">
+        <div className="border border-gray-200 rounded-lg overflow-auto mb-8">
+          <div className="min-w-[800px]">
             {/* Header row with days */}
-            <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b">
-              <div className="p-4 font-medium text-gray-500">Time</div>
+            <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b border-gray-200">
+              <div className="p-3 font-medium text-gray-500 text-sm">Time</div>
               {days.map(day => {
                 const isWeekend = day === "Saturday" || day === "Sunday";
                 return (
                   <div 
                     key={day} 
-                    className={`p-4 font-medium ${isWeekend ? 'text-blue-600 bg-blue-50/30' : 'text-gray-800'}`}
+                    className={`p-3 font-medium text-sm ${isWeekend ? 'text-gray-400 bg-gray-50' : 'text-gray-700'}`}
                   >
                     {day}
                   </div>
@@ -417,39 +327,39 @@ export default function MeetingPage({ params }) {
             
             {/* Time slots rows */}
             {timeSlots.map(time => (
-              <div key={time} className="grid grid-cols-[100px_repeat(7,1fr)] border-b last:border-0">
-                <div className="p-4 font-medium text-gray-600">
+              <div key={time} className="grid grid-cols-[100px_repeat(7,1fr)] border-b border-gray-200 last:border-0">
+                <div className="p-3 font-medium text-sm text-gray-500">
                   {time}
                 </div>
                 {days.map(day => {
                   const filteredParticipants = getFilteredParticipants();
                   const count = heatmapData[day]?.[time] || 0;
                   const maxCount = filteredParticipants.length;
-                  // Calculate opacity based on availability
-                  const opacity = maxCount === 0 || count === 0 ? 0 : Math.max(0.2, count / maxCount);
+                  // Calculate level based on availability
+                  const level = maxCount === 0 || count === 0 ? 0 : Math.ceil((count / maxCount) * 3);
                   const isSelected = selectedSlot && selectedSlot.day === day && selectedSlot.time === time;
-                  
-                  // Add weekend styling
                   const isWeekend = day === "Saturday" || day === "Sunday";
+                  
+                  // Get background color based on level
+                  let bgColor = "bg-white";
+                  if (count > 0) {
+                    if (level === 1) bgColor = "bg-gray-200";
+                    else if (level === 2) bgColor = "bg-gray-400";
+                    else if (level === 3) bgColor = "bg-gray-600";
+                  } else if (isWeekend) {
+                    bgColor = "bg-gray-50";
+                  }
                   
                   return (
                     <button
                       key={`${day}-${time}`}
                       onClick={() => selectSlot(day, time)}
-                      className={`m-1 p-3 rounded-md flex items-center justify-center transition-all ${
-                        isSelected 
-                          ? 'ring-2 ring-blue-500 shadow-md' 
-                          : 'hover:shadow'
-                      } ${isWeekend && count === 0 ? 'bg-slate-50' : ''}`}
-                      style={{ 
-                        backgroundColor: isWeekend && count === 0 
-                          ? 'rgba(241, 245, 249, 0.7)' // Light background for weekend cells
-                          : `rgba(34, 197, 94, ${opacity})`,
-                        cursor: count > 0 ? 'pointer' : 'default' 
-                      }}
+                      className={`m-1 p-2 rounded text-center transition-all ${
+                        isSelected ? 'ring-2 ring-black' : ''
+                      } ${bgColor} ${count > 0 ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
                     >
-                      <span className={`font-medium ${count > (maxCount / 2) && maxCount > 0 ? 'text-white' : 'text-gray-800'}`}>
-                        {maxCount > 0 ? `${count}/${maxCount}` : '0/0'}
+                      <span className={`text-xs font-medium ${level >= 2 ? 'text-white' : 'text-gray-700'}`}>
+                        {count > 0 ? `${count}/${maxCount}` : '-'}
                       </span>
                     </button>
                   );
@@ -461,13 +371,12 @@ export default function MeetingPage({ params }) {
         
         {/* Selected time info */}
         {selectedSlot && (
-          <div className="bg-white rounded-xl shadow-xl p-6 mb-8">
-            <h2 className="text-xl font-semibold text-gray-800 mb-4">Selected Time Slot</h2>
+          <div className="border border-gray-200 rounded-lg p-5 mb-8">
+            <h2 className="text-lg font-medium text-gray-800 mb-3">Selected Time Slot</h2>
             <div className="flex flex-col md:flex-row md:items-center justify-between">
               <div className="mb-4 md:mb-0">
-                <p className="text-gray-600 mb-2">
+                <p className="text-gray-700 mb-1">
                   <span className="font-medium">{selectedSlot.day}</span> at <span className="font-medium">{selectedSlot.time}</span>
-                  <span className="text-gray-500 ml-2">({timezones.find(tz => tz.value === selectedTimezone)?.label})</span>
                 </p>
                 <p className="text-sm text-gray-500">
                   {selectedSlot.count} out of {getFilteredParticipants().length} participants available
@@ -475,7 +384,7 @@ export default function MeetingPage({ params }) {
               </div>
               <button
                 onClick={confirmSelection}
-                className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium rounded-xl shadow-sm transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                className="px-4 py-2 bg-black text-white font-medium rounded-md hover:bg-gray-800"
               >
                 Confirm This Time
               </button>
@@ -484,58 +393,42 @@ export default function MeetingPage({ params }) {
         )}
         
         {/* Participants List (Read-Only) with Toggle */}
-        <div className="bg-white rounded-xl shadow-xl overflow-hidden mb-8">
-          <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-            <h2 className="text-xl font-semibold text-gray-800">Participants</h2>
+        <div className="border border-gray-200 rounded-lg overflow-hidden mb-8">
+          <div className="px-5 py-4 border-b border-gray-200 flex justify-between items-center">
+            <h2 className="text-lg font-medium text-gray-800">Participants</h2>
             <button 
               onClick={toggleParticipantsVisibility}
-              className="flex items-center text-gray-500 hover:text-blue-600 transition-colors"
+              className="text-gray-500 hover:text-gray-700"
             >
-              {isParticipantsVisible ? (
-                <>
-                  <span className="mr-2 text-sm">Hide</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                  </svg>
-                </>
-              ) : (
-                <>
-                  <span className="mr-2 text-sm">Show</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clipRule="evenodd" />
-                  </svg>
-                </>
-              )}
+              {isParticipantsVisible ? "Hide" : "Show"}
             </button>
           </div>
           {isParticipantsVisible && (
-            <div className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="p-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {meeting.participants.map((participant) => {
                   const isIncluded = selectedRoles[participant.role];
                   return (
                     <div 
                       key={participant.id} 
-                      className={`bg-gray-50 rounded-lg p-4 transition-colors ${
-                        isIncluded ? 'border-l-4 border-blue-500' : 'border-l-4 border-gray-200'
+                      className={`border rounded-lg p-3 ${
+                        isIncluded ? 'border-gray-300' : 'border-gray-200 bg-gray-50'
                       }`}
                     >
-                      <div className="flex items-center mb-2">
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center text-white font-medium mr-3 ${
-                          isIncluded ? 'bg-blue-500' : 'bg-gray-300'
+                      <div className="flex items-center">
+                        <div className={`h-8 w-8 rounded-full flex items-center justify-center text-white font-medium mr-3 ${
+                          isIncluded ? 'bg-gray-800' : 'bg-gray-400'
                         }`}>
                           {participant.name.charAt(0)}
                         </div>
                         <div>
                           <h3 className="font-medium text-gray-800">{participant.name}</h3>
-                          <p className={`text-sm ${isIncluded ? 'text-blue-600 font-medium' : 'text-gray-500'}`}>{participant.role}</p>
+                          <div className="flex items-center text-xs text-gray-500 mt-1">
+                            <span className="mr-2">{participant.role}</span>
+                            <span>•</span>
+                            <span className="ml-2">{participant.timezone.replace('_', ' ')}</span>
+                          </div>
                         </div>
-                      </div>
-                      <div className="text-sm text-gray-600 flex items-center mt-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        {participant.timezone.replace('_', ' ')}
                       </div>
                     </div>
                   );
@@ -546,23 +439,18 @@ export default function MeetingPage({ params }) {
         </div>
         
         {/* Create your own meeting button */}
-        <div className="mt-8 text-center">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl shadow-lg hover:shadow-xl transition-all p-6 mb-4">
-            <h3 className="text-white text-xl font-bold mb-2">Elevate Your Scheduling Experience</h3>
-            <p className="text-blue-100 mb-4">Discover the power of seamless coordination with Timely</p>
-            <Link href="/create-meeting" className="inline-flex items-center px-6 py-3 bg-white text-blue-700 font-medium rounded-lg hover:bg-blue-50 transition-all">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
-              </svg>
-              Create Your Own Meeting
+        <div className="text-center mt-8">
+          <Link 
+            href="/create-meeting" 
+            className="inline-block px-5 py-2.5 bg-black text-white font-medium rounded-md hover:bg-gray-800 mb-4"
+          >
+            Create Your Own Meeting
+          </Link>
+          <div>
+            <Link href="/" className="text-gray-600 hover:text-gray-800 text-sm">
+              Back to Dashboard
             </Link>
           </div>
-          <Link href="/" className="text-blue-600 hover:text-blue-800 font-medium inline-flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Back to Dashboard
-          </Link>
         </div>
       </div>
     </div>
