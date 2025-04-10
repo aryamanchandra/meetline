@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Availability = require("../models/Availability");
 
-router.post("/:id/availability", async (req, res) => {
+router.post("/:id/create", async (req, res) => {
     console.log("Availability route called", req.body);
     try {
         const { id } = req.params;
