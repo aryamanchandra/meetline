@@ -3,6 +3,7 @@ const router = express.Router();
 const Availability = require("../models/Availability");
 
 router.post("/:id/availability", async (req, res) => {
+    console.log("Availability route called", req.body);
     try {
         const { id } = req.params;
         const {meetingid, username, timezone, schedule} = req.body;
