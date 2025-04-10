@@ -107,26 +107,56 @@ export default function MeetingPage({ params }) {
   };
   
   useEffect(() => {
-    // In a real app, you would fetch this data from an API
-    // and calculate availability based on the selected timezone
-    const generateMockHeatmap = () => {
-      const filteredParticipants = getFilteredParticipants();
-      const data = {};
-      days.forEach(day => {
-        data[day] = {};
-        timeSlots.forEach(time => {
-          // Random availability between 0-filtered participants count
-          // In a real app, this would be calculated based on participant availability and time zones
-          data[day][time] = filteredParticipants.length > 0 
-            ? Math.floor(Math.random() * (filteredParticipants.length + 1))
-            : 0;
+    // Fetch heatmap data from backend instead of generating mock data
+    const fetchHeatmapData = async () => {
+      try {
+        const response = await fetch(`http://localhost:3001/meeting/${id}/heatmap/${selectedTimezone}`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch heatmap data');
+        }
+        
+        const data = await response.json();
+        
+        // Convert backend data format to match our component's expected format
+        // The API returns lowercase day names, but our component uses proper case
+        const formattedData = {};
+        
+        // Map lowercase day names to proper case
+        const dayMapping = {
+          'monday': 'Monday',
+          'tuesday': 'Tuesday',
+          'wednesday': 'Wednesday',
+          'thursday': 'Thursday',
+          'friday': 'Friday',
+          'saturday': 'Saturday',
+          'sunday': 'Sunday'
+        };
+        
+        // Convert the data format
+        Object.keys(data).forEach(day => {
+          const properDay = dayMapping[day];
+          formattedData[properDay] = {};
+          
+          // Copy time slots
+          Object.keys(data[day]).forEach(time => {
+            formattedData[properDay][time] = data[day][time];
+          });
         });
-      });
-      return data;
+        
+        setHeatmapData(formattedData);
+      } catch (error) {
+        console.error('Error fetching heatmap data:', error);
+        // Fallback to empty data structure if fetch fails
+        const emptyData = {};
+        days.forEach(day => {
+          emptyData[day] = {};
+        });
+        setHeatmapData(emptyData);
+      }
     };
     
-    setHeatmapData(generateMockHeatmap());
-  }, [selectedRoles, selectedTimezone]);
+    fetchHeatmapData();
+  }, [id, selectedTimezone, selectedRoles]);
   
   // Handle slot selection
   const [selectedSlot, setSelectedSlot] = useState(null);

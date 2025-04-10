@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import axios from 'axios';
 
 export default function AvailabilityPage({ params }) {
   const { id } = params;
@@ -23,6 +24,10 @@ export default function AvailabilityPage({ params }) {
   
   // Selected timezone
   const [selectedTimezone, setSelectedTimezone] = useState("UTC");
+  
+  // User information
+  const [username, setUsername] = useState("");
+  const [role, setRole] = useState("");
   
   // Days of the week
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -115,19 +120,25 @@ export default function AvailabilityPage({ params }) {
   };
   
   // Save availability and return to meeting page
-  const saveAvailability = () => {
-    // In a real app, you would save the availability to the server
-    // along with the selected timezone
-    console.log("Saving availability with timezone:", selectedTimezone);
-    
-    // Example of what would be sent to the backend:
+  const saveAvailability = async () => {
+    // Data to send to the backend
     const dataToSend = {
-      availability: userAvailability,
-      timezone: selectedTimezone
+      schedule: userAvailability,
+      timezone: selectedTimezone,
+      username: username,
+      role: role
     };
     
-    // For now, just navigate back
-    router.push(`/meeting/${id}`);
+    try {
+      // Send data to backend
+      await axios.post(`http://localhost:3001/availability/${id}/create`, dataToSend);
+      console.log("Availability saved successfully");
+      // Navigate back to meeting page
+      router.push(`/meeting/${id}`);
+    } catch (error) {
+      console.error("Error saving availability:", error);
+      // You could add error handling UI here
+    }
   };
   
   // Get time options for select dropdowns
@@ -172,6 +183,35 @@ export default function AvailabilityPage({ params }) {
         <div className="text-center mb-8">
           <h2 className="text-2xl font-medium text-gray-900">Your Weekly Availability</h2>
           <p className="text-gray-500 mt-2">Set times when you're available for meetings</p>
+        </div>
+        
+        {/* User Information */}
+        <div className="mb-8 border border-gray-200 rounded-lg p-5">
+          <h3 className="text-sm font-medium text-gray-700 uppercase tracking-wider mb-4">Your Information</h3>
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+              <input
+                type="text"
+                id="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-black focus:border-black"
+                placeholder="Enter your username"
+              />
+            </div>
+            <div>
+              <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">Role</label>
+              <input
+                type="text"
+                id="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-black focus:border-black"
+                placeholder="Enter your role (e.g., Developer, Manager)"
+              />
+            </div>
+          </div>
         </div>
         
         {/* Timezone Selection */}
