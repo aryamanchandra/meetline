@@ -9,14 +9,14 @@ export default function MeetingPage({ params }) {
   // Timezone options
   const timezones = [
     { value: "UTC", label: "UTC (Coordinated Universal Time)" },
-    { value: "America/New_York", label: "Eastern Time (ET) - New York" },
-    { value: "America/Chicago", label: "Central Time (CT) - Chicago" },
-    { value: "America/Denver", label: "Mountain Time (MT) - Denver" },
-    { value: "America/Los_Angeles", label: "Pacific Time (PT) - Los Angeles" },
-    { value: "Asia/Kolkata", label: "India Standard Time (IST) - Mumbai" },
-    { value: "Europe/London", label: "Greenwich Mean Time (GMT) - London" },
-    { value: "Europe/Paris", label: "Central European Time (CET) - Paris" },
-    { value: "Asia/Tokyo", label: "Japan Standard Time (JST) - Tokyo" }
+    { value: "EST", label: "Eastern Time (ET) - New York" },
+    { value: "CST", label: "Central Time (CT) - Chicago" }, 
+    { value: "MST", label: "Mountain Time (MT) - Denver" },
+    { value: "PST", label: "Pacific Time (PT) - Los Angeles" },
+    { value: "IST", label: "India Standard Time (IST) - Mumbai" },
+    { value: "GMT", label: "Greenwich Mean Time (GMT) - London" },
+    { value: "CET", label: "Central European Time (CET) - Paris" },
+    { value: "JST", label: "Japan Standard Time (JST) - Tokyo" }
   ];
   
   // Common hour presets
@@ -36,34 +36,80 @@ export default function MeetingPage({ params }) {
     CUSTOM_HOURS: 'custom_hours'
   };
   
-  // Mocked meeting data for demo purposes
+  // Meeting data state
   const [meeting, setMeeting] = useState({
     id,
-    title: "Weekly Team Sync",
-    description: "Discuss project progress and plan next steps",
-    organizer: "John Doe",
-    participants: [
-      { id: 1, name: "John Doe", role: "Product Manager", timezone: "America/New_York", selected: true },
-      { id: 2, name: "Alice Smith", role: "Developer", timezone: "America/Los_Angeles", selected: true },
-      { id: 3, name: "Bob Johnson", role: "Designer", timezone: "Europe/London", selected: true },
-      { id: 4, name: "Carol Williams", role: "Marketing", timezone: "Asia/Tokyo", selected: true },
-      { id: 5, name: "Dave Brown", role: "Sales", timezone: "America/Chicago", selected: true },
-    ],
-    dateRange: ["2023-05-01", "2023-05-07"],
-    timeRange: ["09:00", "17:00"],
+    title: "",
+    description: "",
+    organizer: { name: "", email: "" },
+    participants: [],
+    constraints: {
+      duration: 0,
+      weekdays: [],
+      timeRange: ["09:00", "17:00"]
+    }
   });
+  
+  // Loading state
+  const [loading, setLoading] = useState(true);
+  
+  // Fetch meeting data
+  useEffect(() => {
+    const fetchMeetingData = async () => {
+      try {
+        setLoading(true);
+        
+        // Fetch meeting info
+        const infoResponse = await fetch(`http://localhost:3001/meeting/${id}/info`);
+        if (!infoResponse.ok) throw new Error('Failed to fetch meeting info');
+        const meetingInfo = await infoResponse.json();
+        
+        // Fetch participants
+        const participantsResponse = await fetch(`http://localhost:3001/meeting/${id}/participants`);
+        if (!participantsResponse.ok) throw new Error('Failed to fetch participants');
+        const participants = await participantsResponse.json();
+        
+        // Update meeting state with fetched data
+        setMeeting({
+          id: meetingInfo.id,
+          title: meetingInfo.name,
+          description: meetingInfo.about,
+          organizer: meetingInfo.organizer,
+          participants: participants.map(p => ({
+            ...p,
+            name: p.username, // Map username to name for compatibility with existing code
+            selected: true
+          })),
+          constraints: meetingInfo.constraints,
+          timeRange: meetingInfo.constraints.timeRange
+        });
+        
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching meeting data:', error);
+        setLoading(false);
+      }
+    };
+    
+    fetchMeetingData();
+  }, [id]);
   
   // Current timezone selection
   const [selectedTimezone, setSelectedTimezone] = useState("UTC");
   
-  // Role filtering
-  const [selectedRoles, setSelectedRoles] = useState({
-    "Product Manager": true,
-    "Developer": true,
-    "Designer": true,
-    "Marketing": true,
-    "Sales": true
-  });
+  // Get all unique roles and initialize role filtering
+  const [selectedRoles, setSelectedRoles] = useState({});
+  
+  // Initialize selected roles when participants data is loaded
+  useEffect(() => {
+    if (meeting.participants.length > 0) {
+      const roles = {};
+      meeting.participants.forEach(p => {
+        if (p.role) roles[p.role] = true;
+      });
+      setSelectedRoles(roles);
+    }
+  }, [meeting.participants]);
   
   // Days of the week for our heatmap
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -84,7 +130,7 @@ export default function MeetingPage({ params }) {
   
   // Get participants filtered by selected roles
   const getFilteredParticipants = () => {
-    return meeting.participants.filter(p => selectedRoles[p.role]);
+    return meeting.participants.filter(p => p.role && selectedRoles[p.role]);
   };
   
   // Toggle role selection
@@ -106,7 +152,7 @@ export default function MeetingPage({ params }) {
   
   // Get all unique roles
   const getAllRoles = () => {
-    return [...new Set(meeting.participants.map(p => p.role))];
+    return [...new Set(meeting.participants.map(p => p.role).filter(Boolean))];
   };
   
   // Copy availability link to clipboard
@@ -218,7 +264,10 @@ export default function MeetingPage({ params }) {
                 <h1 className="text-xl font-medium text-gray-800 mb-2">{meeting.title}</h1>
                 <p className="text-gray-600 mb-3">{meeting.description}</p>
                 <div className="flex items-center text-gray-500 text-sm">
-                  <span className="font-medium">Organized by: {meeting.organizer}</span>
+                  <span className="font-medium">Organized by: {meeting.organizer.name}</span>
+                  {meeting.organizer.email && (
+                    <span className="ml-2">({meeting.organizer.email})</span>
+                  )}
                 </div>
               </div>
               <div className="mt-4 md:mt-0 flex items-center">
@@ -226,7 +275,7 @@ export default function MeetingPage({ params }) {
                 <div className="flex -space-x-2">
                   {getFilteredParticipants().slice(0, 3).map((participant, index) => (
                     <div key={index} className="h-8 w-8 rounded-full bg-gray-100 border border-white flex items-center justify-center text-gray-600 font-medium text-xs">
-                      {participant.name.charAt(0)}
+                      {participant.name ? participant.name.charAt(0) : participant.username ? participant.username.charAt(0) : '?'}
                     </div>
                   ))}
                   {getFilteredParticipants().length > 3 && (
@@ -368,18 +417,20 @@ export default function MeetingPage({ params }) {
                 <div 
                   key={index} 
                   className={`flex items-center justify-between py-2 border-b border-gray-100 last:border-0 ${
-                    selectedRoles[participant.role] ? 'opacity-100' : 'opacity-50'
+                    participant.role && selectedRoles[participant.role] ? 'opacity-100' : 'opacity-50'
                   }`}
                 >
                   <div className="grid grid-cols-3 w-full">
                     <div className="flex items-center">
                       <div className="h-8 w-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-medium text-xs mr-3">
-                        {participant.name.charAt(0)}
+                        {participant.name ? participant.name.charAt(0) : participant.username.charAt(0)}
                       </div>
-                      <span className="text-gray-800">{participant.name}</span>
+                      <span className="text-gray-800">{participant.name || participant.username}</span>
                     </div>
                     <span className="text-gray-600 flex items-center">
-                      <span className="px-2 py-1 bg-gray-100 text-xs rounded-full">{participant.role}</span>
+                      {participant.role && (
+                        <span className="px-2 py-1 bg-gray-100 text-xs rounded-full">{participant.role}</span>
+                      )}
                     </span>
                     <span className="text-gray-600 flex items-center">{participant.timezone}</span>
                   </div>
