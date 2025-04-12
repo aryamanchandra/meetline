@@ -69,6 +69,7 @@ export default function CreateMeeting() {
       const selectedWeekdays = Object.keys(formData.weekdays).filter(
         (day) => formData.weekdays[day]
       );
+      console.log(selectedWeekdays);
 
       // Prepare the data according to what the backend expects
       const meetingData = {

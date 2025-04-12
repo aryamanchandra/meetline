@@ -79,6 +79,9 @@ export default function MeetingPage({ params }) {
   // Higher numbers = more people available
   const [heatmapData, setHeatmapData] = useState({});
   
+  // Link copy state
+  const [linkCopied, setLinkCopied] = useState(false);
+  
   // Get participants filtered by selected roles
   const getFilteredParticipants = () => {
     return meeting.participants.filter(p => selectedRoles[p.role]);
@@ -104,6 +107,18 @@ export default function MeetingPage({ params }) {
   // Get all unique roles
   const getAllRoles = () => {
     return [...new Set(meeting.participants.map(p => p.role))];
+  };
+  
+  // Copy availability link to clipboard
+  const copyAvailabilityLink = () => {
+    const link = `${window.location.origin}/meeting/${id}/availability`;
+    navigator.clipboard.writeText(link);
+    setLinkCopied(true);
+    
+    // Reset copy status after 2 seconds
+    setTimeout(() => {
+      setLinkCopied(false);
+    }, 2000);
   };
   
   useEffect(() => {
@@ -234,12 +249,23 @@ export default function MeetingPage({ params }) {
                 Let others know when you're free to help find the best meeting time
               </p>
             </div>
-            <Link 
-              href={`/meeting/${id}/availability`} 
-              className="px-4 py-2 bg-black text-white font-medium rounded-md hover:bg-gray-800"
-            >
-              Manage Availability
-            </Link>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <button
+                onClick={copyAvailabilityLink}
+                className="flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-50"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+                {linkCopied ? "Link Copied!" : "Copy Link"}
+              </button>
+              <Link 
+                href={`/meeting/${id}/availability`} 
+                className="px-4 py-2 bg-black text-white font-medium rounded-md hover:bg-gray-800 text-center"
+              >
+                Manage Availability
+              </Link>
+            </div>
           </div>
         </div>
         
@@ -306,6 +332,61 @@ export default function MeetingPage({ params }) {
               ))}
             </div>
           </div>
+        </div>
+        
+        {/* Participants List */}
+        <div className="mb-8 border border-gray-200 rounded-lg overflow-hidden">
+          <div 
+            className="px-6 py-4 border-b border-gray-200 flex justify-between items-center cursor-pointer"
+            onClick={toggleParticipantsVisibility}
+          >
+            <h2 className="text-lg font-medium text-gray-800">Participants</h2>
+            <button className="text-gray-500">
+              {isParticipantsVisible ? (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clipRule="evenodd" />
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              )}
+            </button>
+          </div>
+          
+          {isParticipantsVisible && (
+            <div className="px-6 py-4 space-y-4">
+              <div className="flex justify-between items-center mb-3 border-b border-gray-200 pb-3">
+                <div className="grid grid-cols-3 w-full">
+                  <span className="text-sm font-medium text-gray-500">Name</span>
+                  <span className="text-sm font-medium text-gray-500">Role</span>
+                  <span className="text-sm font-medium text-gray-500">Timezone</span>
+                </div>
+              </div>
+              
+              {meeting.participants.map((participant, index) => (
+                <div 
+                  key={index} 
+                  className={`flex items-center justify-between py-2 border-b border-gray-100 last:border-0 ${
+                    selectedRoles[participant.role] ? 'opacity-100' : 'opacity-50'
+                  }`}
+                >
+                  <div className="grid grid-cols-3 w-full">
+                    <div className="flex items-center">
+                      <div className="h-8 w-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-medium text-xs mr-3">
+                        {participant.name.charAt(0)}
+                      </div>
+                      <span className="text-gray-800">{participant.name}</span>
+                    </div>
+                    <span className="text-gray-600 flex items-center">
+                      <span className="px-2 py-1 bg-gray-100 text-xs rounded-full">{participant.role}</span>
+                    </span>
+                    <span className="text-gray-600 flex items-center">{participant.timezone}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         
         {/* Heatmap Title and Legend */}
@@ -421,52 +502,6 @@ export default function MeetingPage({ params }) {
             </div>
           </div>
         )}
-        
-        {/* Participants List (Read-Only) with Toggle */}
-        <div className="border border-gray-200 rounded-lg overflow-hidden mb-8">
-          <div className="px-5 py-4 border-b border-gray-200 flex justify-between items-center">
-            <h2 className="text-lg font-medium text-gray-800">Participants</h2>
-            <button 
-              onClick={toggleParticipantsVisibility}
-              className="text-gray-500 hover:text-gray-700"
-            >
-              {isParticipantsVisible ? "Hide" : "Show"}
-            </button>
-          </div>
-          {isParticipantsVisible && (
-            <div className="p-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {meeting.participants.map((participant) => {
-                  const isIncluded = selectedRoles[participant.role];
-                  return (
-                    <div 
-                      key={participant.id} 
-                      className={`border rounded-lg p-3 ${
-                        isIncluded ? 'border-gray-300' : 'border-gray-200 bg-gray-50'
-                      }`}
-                    >
-                      <div className="flex items-center">
-                        <div className={`h-8 w-8 rounded-full flex items-center justify-center text-white font-medium mr-3 ${
-                          isIncluded ? 'bg-gray-800' : 'bg-gray-400'
-                        }`}>
-                          {participant.name.charAt(0)}
-                        </div>
-                        <div>
-                          <h3 className="font-medium text-gray-800">{participant.name}</h3>
-                          <div className="flex items-center text-xs text-gray-500 mt-1">
-                            <span className="mr-2">{participant.role}</span>
-                            <span>•</span>
-                            <span className="ml-2">{participant.timezone.replace('_', ' ')}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
         
         {/* Create your own meeting button */}
         <div className="text-center mt-8">
