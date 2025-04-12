@@ -13,12 +13,14 @@ router.post("/create-meeting", async (req, res) => {
       email, 
       meetingname, 
       aboutmeeting, 
-      id, 
-      constraints,
+      id,
+      duration,
+      weekdays,
+      timeRange,
       createdAt 
     } = req.body;
     
-    console.log(req.body);
+    console.log("req.body", req.body);
     
     // Format weekdays data to match schema structure
     const formattedWeekdays = {
@@ -31,9 +33,10 @@ router.post("/create-meeting", async (req, res) => {
       Sunday: false
     };
     
-    // If constraints.weekdays is an array, update the weekdays object accordingly
-    if (Array.isArray(constraints.weekdays)) {
-      constraints.weekdays.forEach(day => {
+    console.log("weekdays", weekdays);
+    // If weekdays is an array, update the weekdays object accordingly
+    if (Array.isArray(weekdays)) {
+      weekdays.forEach(day => {
         // Ensure proper capitalization of day names
         const capitalizedDay = day.charAt(0).toUpperCase() + day.slice(1).toLowerCase();
         if (formattedWeekdays.hasOwnProperty(capitalizedDay)) {
@@ -41,11 +44,11 @@ router.post("/create-meeting", async (req, res) => {
         }
       });
     } 
-    // If constraints.weekdays is already an object, use it directly if it has the correct structure
-    else if (typeof constraints.weekdays === 'object') {
+    // If weekdays is already an object, use it directly if it has the correct structure
+    else if (typeof weekdays === 'object') {
       Object.keys(formattedWeekdays).forEach(day => {
-        if (constraints.weekdays.hasOwnProperty(day)) {
-          formattedWeekdays[day] = Boolean(constraints.weekdays[day]);
+        if (weekdays.hasOwnProperty(day)) {
+          formattedWeekdays[day] = Boolean(weekdays[day]);
         }
       });
     }
@@ -56,9 +59,9 @@ router.post("/create-meeting", async (req, res) => {
       meetingname,
       aboutmeeting,
       id,
-      duration: constraints.duration,
+      duration,
       weekdays: formattedWeekdays,
-      timeRange: constraints.timeRange,
+      timeRange,
       createdAt,
     });
     
@@ -85,9 +88,7 @@ router.get("/:id/heatmap/:timezone", async (req, res) => {
     if (!allAvailability || allAvailability.length === 0) {
       return res.status(404).json({ error: "No availability data found for this meeting" });
     }
-    
-    console.log("All availability", allAvailability);
-    
+        
     // Initialize heatmap in UTC
     const heatmapUTC = {
       monday: {},
