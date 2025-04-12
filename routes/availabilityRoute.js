@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Availability = require("../models/Availability");
+const meetingController = require("../controllers/meetingcontroller");
 
 router.post("/:id/create", async (req, res) => {
     console.log("Availability route called", req.body);
@@ -36,5 +37,7 @@ router.post("/:id/create", async (req, res) => {
         res.status(500).json({ error: "Failed to create availability " + error });
     }
 });
+
+
 
 module.exports = router;

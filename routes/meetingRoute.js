@@ -4,20 +4,64 @@ const router = express.Router();
 const Meeting = require("../models/Meeting");
 const Availability = require("../models/Availability");
 const { DateTime } = require("luxon");
+const meetingController = require("../controllers/meetingcontroller");
 
 router.post("/create-meeting", async (req, res) => {
   try {
-    const { name, email, meetingname, aboutmeeting, id, createdAt } =
-      req.body;
+    const { 
+      name, 
+      email, 
+      meetingname, 
+      aboutmeeting, 
+      id, 
+      constraints,
+      createdAt 
+    } = req.body;
+    
     console.log(req.body);
+    
+    // Format weekdays data to match schema structure
+    const formattedWeekdays = {
+      Monday: false,
+      Tuesday: false,
+      Wednesday: false,
+      Thursday: false,
+      Friday: false,
+      Saturday: false,
+      Sunday: false
+    };
+    
+    // If constraints.weekdays is an array, update the weekdays object accordingly
+    if (Array.isArray(constraints.weekdays)) {
+      constraints.weekdays.forEach(day => {
+        // Ensure proper capitalization of day names
+        const capitalizedDay = day.charAt(0).toUpperCase() + day.slice(1).toLowerCase();
+        if (formattedWeekdays.hasOwnProperty(capitalizedDay)) {
+          formattedWeekdays[capitalizedDay] = true;
+        }
+      });
+    } 
+    // If constraints.weekdays is already an object, use it directly if it has the correct structure
+    else if (typeof constraints.weekdays === 'object') {
+      Object.keys(formattedWeekdays).forEach(day => {
+        if (constraints.weekdays.hasOwnProperty(day)) {
+          formattedWeekdays[day] = Boolean(constraints.weekdays[day]);
+        }
+      });
+    }
+    
     const meeting = await Meeting.create({
       name,
       email,
       meetingname,
       aboutmeeting,
       id,
+      duration: constraints.duration,
+      weekdays: formattedWeekdays,
+      timeRange: constraints.timeRange,
       createdAt,
     });
+    
     console.log(meeting);
     res.status(201).json(meeting);
   } catch (error) {
@@ -25,6 +69,12 @@ router.post("/create-meeting", async (req, res) => {
     res.status(500).json({ error: `Failed to create meeting ${error}` });
   }
 });
+
+// New route to get participants for a meeting
+router.get("/:meetingId/participants", meetingController.getParticipants);
+
+// New route to get meeting info
+router.get("/:meetingId/info", meetingController.getMeetingInfo);
 
 router.get("/:id/heatmap/:timezone", async (req, res) => {
   try {
