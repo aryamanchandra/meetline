@@ -58,7 +58,7 @@ export default function AvailabilityPage({ params }) {
   useEffect(() => {
     const fetchMeetingInfo = async () => {
       try {
-        const response = await axios.get(`http://localhost:3001/meeting/${id}/info`);
+        const response = await axios.get(`https://timelybackend.onrender.com/meeting/${id}/info`);
         console.log(response.data);
         // Ensure weekdays is an array
         let processedData = {...response.data};
