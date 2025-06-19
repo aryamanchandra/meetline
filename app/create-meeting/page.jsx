@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+
 export default function CreateMeeting() {
   const router = useRouter();
   const [formData, setFormData] = useState({
@@ -84,7 +86,7 @@ export default function CreateMeeting() {
 
       // Send data to our Next.js API route
       const response = await axios.post(
-        "https://timelybackend.onrender.com/meeting/create-meeting",
+        `${BACKEND_URL}/meeting/create-meeting`,
         meetingData
       );
 

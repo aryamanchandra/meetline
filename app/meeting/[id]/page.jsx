@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://timelybackend.onrender.com';
+
 export default function MeetingPage({ params }) {
   const { id } = params;
   
@@ -60,12 +62,12 @@ export default function MeetingPage({ params }) {
         setLoading(true);
         
         // Fetch meeting info
-        const infoResponse = await fetch(`https://timelybackend.onrender.com/meeting/${id}/info`);
+        const infoResponse = await fetch(`${BACKEND_URL}/meeting/${id}/info`);
         if (!infoResponse.ok) throw new Error('Failed to fetch meeting info');
         const meetingInfo = await infoResponse.json();
         
         // Fetch participants
-        const participantsResponse = await fetch(`https://timelybackend.onrender.com/meeting/${id}/participants`);
+        const participantsResponse = await fetch(`${BACKEND_URL}/meeting/${id}/participants`);
         if (!participantsResponse.ok) throw new Error('Failed to fetch participants');
         const participants = await participantsResponse.json();
         
@@ -171,7 +173,7 @@ export default function MeetingPage({ params }) {
     // Fetch heatmap data from backend instead of generating mock data
     const fetchHeatmapData = async () => {
       try {
-        const response = await fetch(`https://timelybackend.onrender.com/meeting/${id}/heatmap/${selectedTimezone}`);
+        const response = await fetch(`${BACKEND_URL}/meeting/${id}/heatmap/${selectedTimezone}`);
         if (!response.ok) {
           throw new Error('Failed to fetch heatmap data');
         }

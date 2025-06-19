@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://timelybackend.onrender.com';
+
 export default function AvailabilityPage({ params }) {
   const { id } = params;
   const router = useRouter();
@@ -58,7 +60,7 @@ export default function AvailabilityPage({ params }) {
   useEffect(() => {
     const fetchMeetingInfo = async () => {
       try {
-        const response = await axios.get(`https://timelybackend.onrender.com/meeting/${id}/info`);
+        const response = await axios.get(`${BACKEND_URL}/meeting/${id}/info`);
         console.log(response.data);
         // Ensure weekdays is an array
         let processedData = {...response.data};
@@ -241,7 +243,7 @@ export default function AvailabilityPage({ params }) {
     
     try {
       // Send data to backend
-      await axios.post(`https://timelybackend.onrender.com/availability/${id}/create`, dataToSend);
+      await axios.post(`${BACKEND_URL}/availability/${id}/create`, dataToSend);
       console.log("Availability saved successfully");
       // Navigate back to meeting page
       router.push(`/meeting/${id}`);
