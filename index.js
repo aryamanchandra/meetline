@@ -21,7 +21,9 @@ app.use(express.json());
 const startServer = async () => {
   try {
     await connectDB();
-    app.listen(3001, () => console.log('Server is running on port 3001'));
+    const PORT = process.env.PORT || 3001;
+    const HOST = process.env.HOST || '0.0.0.0';
+    app.listen(PORT, HOST, () => console.log(`Server is running on port ${PORT}`));
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);
