@@ -241,7 +241,7 @@ export default function AvailabilityPage({ params }) {
     
     try {
       // Send data to backend
-      await axios.post(`http://localhost:3001/availability/${id}/create`, dataToSend);
+      await axios.post(`https://timelybackend.onrender.com/availability/${id}/create`, dataToSend);
       console.log("Availability saved successfully");
       // Navigate back to meeting page
       router.push(`/meeting/${id}`);
