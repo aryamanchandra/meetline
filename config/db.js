@@ -8,7 +8,7 @@ const connectDB = async () => {
         throw new Error('MONGO_URI is not defined in environment variables');
       }
       
-      const conn = await mongoose.connect("mongodb+srv://tamanna162004:helloworld@timelydb.dsxu1hg.mongodb.net/?retryWrites=true&w=majority&appName=timelydb");
+      const conn = await mongoose.connect(process.env.MONGO_URI);
       console.log(`MongoDB Connected: ${conn.connection.host}`);
       return conn;
     } catch (err) {
