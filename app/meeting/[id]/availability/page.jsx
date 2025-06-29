@@ -74,6 +74,13 @@ export default function AvailabilityPage({ params }) {
   // Copy link state
   const [linkCopied, setLinkCopied] = useState(false);
   
+  // Track applied presets for visual feedback
+  const [appliedPresets, setAppliedPresets] = useState({
+    weekdays: null, // 'work', 'morning', 'clear', or null
+    weekend: null,   // 'clear' or null
+    individual: {}   // Track individual day presets: { "Monday": "work", "Tuesday": "morning", etc. }
+  });
+  
   // Fetch meeting info when component mounts
   useEffect(() => {
     const fetchMeetingInfo = async () => {
@@ -132,6 +139,15 @@ export default function AvailabilityPage({ params }) {
       ...prev,
       [day]: [...prev[day], { start: "09:00", end: "17:00" }]
     }));
+    
+    // Clear the applied preset for this day since user manually added a time range
+    setAppliedPresets(prev => ({
+      ...prev,
+      individual: {
+        ...prev.individual,
+        [day]: null
+      }
+    }));
   };
   
   // Function to remove a time range from a day
@@ -139,6 +155,15 @@ export default function AvailabilityPage({ params }) {
     setUserAvailability(prev => ({
       ...prev,
       [day]: prev[day].filter((_, i) => i !== index)
+    }));
+    
+    // Clear the applied preset for this day since user manually removed a time range
+    setAppliedPresets(prev => ({
+      ...prev,
+      individual: {
+        ...prev.individual,
+        [day]: null
+      }
     }));
   };
   
@@ -152,6 +177,15 @@ export default function AvailabilityPage({ params }) {
         [day]: newRanges
       };
     });
+    
+    // Clear the applied preset for this day since user manually changed the time
+    setAppliedPresets(prev => ({
+      ...prev,
+      individual: {
+        ...prev.individual,
+        [day]: null
+      }
+    }));
   };
   
   // Function to apply common preset to a day
@@ -201,6 +235,15 @@ export default function AvailabilityPage({ params }) {
         }));
         break;
     }
+    
+    // Track the applied preset for this individual day
+    setAppliedPresets(prev => ({
+      ...prev,
+      individual: {
+        ...prev.individual,
+        [day]: preset
+      }
+    }));
   };
   
   // Apply a preset to weekdays
@@ -218,6 +261,12 @@ export default function AvailabilityPage({ params }) {
       : weekdays.filter(day => weekdaysArray.includes(day));
     
     allowedWeekdays.forEach(day => applyPreset(day, preset));
+    
+    // Track the applied preset for visual feedback
+    setAppliedPresets(prev => ({
+      ...prev,
+      weekdays: preset
+    }));
   };
   
   // Apply a preset to weekend days
@@ -235,6 +284,12 @@ export default function AvailabilityPage({ params }) {
       : weekend.filter(day => weekdaysArray.includes(day));
     
     allowedWeekend.forEach(day => applyPreset(day, preset));
+    
+    // Track the applied preset for visual feedback
+    setAppliedPresets(prev => ({
+      ...prev,
+      weekend: preset
+    }));
   };
   
   // Copy availability link to clipboard
@@ -440,7 +495,11 @@ export default function AvailabilityPage({ params }) {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => applyToWeekdays("work")}
-              className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded text-sm"
+              className={`px-3 py-2 rounded text-sm transition-colors ${
+                appliedPresets.weekdays === "work"
+                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                  : "bg-gray-100 hover:bg-gray-200 text-gray-800"
+              }`}
               disabled={
                 (() => {
                   const weekdaysArray = Array.isArray(meetingInfo.constraints?.weekdays) ? meetingInfo.constraints.weekdays : [];
@@ -457,7 +516,11 @@ export default function AvailabilityPage({ params }) {
             </button>
             <button
               onClick={() => applyToWeekdays("morning")}
-              className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded text-sm"
+              className={`px-3 py-2 rounded text-sm transition-colors ${
+                appliedPresets.weekdays === "morning"
+                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                  : "bg-gray-100 hover:bg-gray-200 text-gray-800"
+              }`}
               disabled={
                 (() => {
                   const weekdaysArray = Array.isArray(meetingInfo.constraints?.weekdays) ? meetingInfo.constraints.weekdays : [];
@@ -474,7 +537,11 @@ export default function AvailabilityPage({ params }) {
             </button>
             <button
               onClick={() => applyToWeekdays("clear")}
-              className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded text-sm"
+              className={`px-3 py-2 rounded text-sm transition-colors ${
+                appliedPresets.weekdays === "clear"
+                  ? "bg-red-600 text-white hover:bg-red-700"
+                  : "bg-gray-100 hover:bg-gray-200 text-gray-800"
+              }`}
               disabled={
                 (() => {
                   const weekdaysArray = Array.isArray(meetingInfo.constraints?.weekdays) ? meetingInfo.constraints.weekdays : [];
@@ -491,7 +558,11 @@ export default function AvailabilityPage({ params }) {
             </button>
             <button
               onClick={() => applyToWeekend("clear")}
-              className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded text-sm"
+              className={`px-3 py-2 rounded text-sm transition-colors ${
+                appliedPresets.weekend === "clear"
+                  ? "bg-red-600 text-white hover:bg-red-700"
+                  : "bg-gray-100 hover:bg-gray-200 text-gray-800"
+              }`}
               disabled={
                 (() => {
                   const weekdaysArray = Array.isArray(meetingInfo.constraints?.weekdays) ? meetingInfo.constraints.weekdays : [];
@@ -507,6 +578,24 @@ export default function AvailabilityPage({ params }) {
               Clear Weekend
             </button>
           </div>
+          {/* Show applied preset indicator */}
+          {(appliedPresets.weekdays || appliedPresets.weekend) && (
+            <div className="mt-3 p-2 bg-blue-50 border border-blue-200 rounded text-sm text-blue-800">
+              <span className="font-medium">Applied:</span>
+              {appliedPresets.weekdays && (
+                <span className="ml-2">
+                  {appliedPresets.weekdays === "work" && "Work Hours (M-F)"}
+                  {appliedPresets.weekdays === "morning" && "Morning Hours (M-F)"}
+                  {appliedPresets.weekdays === "clear" && "Cleared Weekdays"}
+                </span>
+              )}
+              {appliedPresets.weekend && (
+                <span className="ml-2">
+                  {appliedPresets.weekend === "clear" && "Cleared Weekend"}
+                </span>
+              )}
+            </div>
+          )}
         </div>
         
         {/* Days Section */}
@@ -538,21 +627,33 @@ export default function AvailabilityPage({ params }) {
                     <div className="flex text-sm">
                       <button
                         onClick={() => applyPreset(day, "work")}
-                        className="px-2 py-1 text-gray-700 hover:bg-gray-100 rounded"
+                        className={`px-2 py-1 rounded transition-colors ${
+                          appliedPresets.individual[day] === "work"
+                            ? "bg-blue-600 text-white hover:bg-blue-700"
+                            : "text-gray-700 hover:bg-gray-100"
+                        }`}
                         disabled={!isDayAllowed}
                       >
                         9-5
                       </button>
                       <button
                         onClick={() => applyPreset(day, "morning")}
-                        className="px-2 py-1 text-gray-700 hover:bg-gray-100 rounded ml-1"
+                        className={`px-2 py-1 rounded transition-colors ml-1 ${
+                          appliedPresets.individual[day] === "morning"
+                            ? "bg-blue-600 text-white hover:bg-blue-700"
+                            : "text-gray-700 hover:bg-gray-100"
+                        }`}
                         disabled={!isDayAllowed}
                       >
                         AM
                       </button>
                       <button
                         onClick={() => applyPreset(day, "afternoon")}
-                        className="px-2 py-1 text-gray-700 hover:bg-gray-100 rounded ml-1"
+                        className={`px-2 py-1 rounded transition-colors ml-1 ${
+                          appliedPresets.individual[day] === "afternoon"
+                            ? "bg-blue-600 text-white hover:bg-blue-700"
+                            : "text-gray-700 hover:bg-gray-100"
+                        }`}
                         disabled={!isDayAllowed}
                       >
                         PM
@@ -560,7 +661,11 @@ export default function AvailabilityPage({ params }) {
                     </div>
                     <button
                       onClick={() => applyPreset(day, "clear")}
-                      className="px-2 py-1 text-gray-700 hover:bg-gray-100 rounded text-sm"
+                      className={`px-2 py-1 rounded text-sm transition-colors ${
+                        appliedPresets.individual[day] === "clear"
+                          ? "bg-red-600 text-white hover:bg-red-700"
+                          : "text-gray-700 hover:bg-gray-100"
+                      }`}
                       disabled={!isDayAllowed}
                     >
                       Clear
