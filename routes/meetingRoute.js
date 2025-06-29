@@ -13,14 +13,11 @@ router.post("/create-meeting", async (req, res) => {
       email, 
       meetingname, 
       aboutmeeting, 
-      id,
       duration,
       weekdays,
       timeRange,
       createdAt 
     } = req.body;
-    
-    console.log("req.body", req.body);
     
     // Format weekdays data to match schema structure
     const formattedWeekdays = {
@@ -33,7 +30,6 @@ router.post("/create-meeting", async (req, res) => {
       Sunday: false
     };
     
-    console.log("weekdays", weekdays);
     // If weekdays is an array, update the weekdays object accordingly
     if (Array.isArray(weekdays)) {
       weekdays.forEach(day => {
@@ -58,15 +54,27 @@ router.post("/create-meeting", async (req, res) => {
       email,
       meetingname,
       aboutmeeting,
-      id,
       duration,
       weekdays: formattedWeekdays,
       timeRange,
       createdAt,
     });
     
-    console.log(meeting);
-    res.status(201).json(meeting);
+    // Ensure we're returning the meeting with the ID
+    const responseData = {
+      id: meeting.id,
+      _id: meeting._id,
+      name: meeting.name,
+      email: meeting.email,
+      meetingname: meeting.meetingname,
+      aboutmeeting: meeting.aboutmeeting,
+      duration: meeting.duration,
+      weekdays: meeting.weekdays,
+      timeRange: meeting.timeRange,
+      createdAt: meeting.createdAt
+    };
+    
+    res.status(201).json(responseData);
   } catch (error) {
     console.log(error);
     res.status(500).json({ error: `Failed to create meeting ${error}` });

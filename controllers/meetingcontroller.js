@@ -40,7 +40,7 @@ exports.getMeetingInfo = async (req, res) => {
       return res.status(404).json({ message: 'Meeting not found' });
     }
     
-    res.status(200).json({
+    const responseData = {
       id: meeting.id,
       name: meeting.meetingname,
       about: meeting.aboutmeeting,
@@ -54,7 +54,9 @@ exports.getMeetingInfo = async (req, res) => {
         weekdays: meeting.weekdays,
         timeRange: meeting.timeRange
       }
-    });
+    };
+    
+    res.status(200).json(responseData);
   } catch (error) {
     console.error('Error fetching meeting info:', error);
     res.status(500).json({ error: 'Failed to fetch meeting information' });
