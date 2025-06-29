@@ -32,6 +32,18 @@ export default function CreateMeeting() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  // Validate backend URL is configured
+  if (!BACKEND_URL) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-800 mb-4">Configuration Error</h1>
+          <p className="text-gray-600 mb-6">Backend URL is not configured. Please check your environment variables.</p>
+        </div>
+      </div>
+    );
+  }
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     if (name.includes(".")) {
@@ -71,7 +83,6 @@ export default function CreateMeeting() {
       const selectedWeekdays = Object.keys(formData.weekdays).filter(
         (day) => formData.weekdays[day]
       );
-      console.log(selectedWeekdays);
 
       // Prepare the data according to what the backend expects
       const meetingData = {
@@ -84,17 +95,28 @@ export default function CreateMeeting() {
         timeRange: formData.timeRange,
       };
 
+      const apiUrl = `${BACKEND_URL}/meeting/create-meeting`;
+
       // Send data to our Next.js API route
-      const response = await axios.post(
-        `${BACKEND_URL}/meeting/create-meeting`,
-        meetingData
-      );
+      const response = await axios.post(apiUrl, meetingData);
 
       // With axios, the response is in response.data
       const result = response.data;
 
+      // Validate that we have a valid meeting ID before redirecting
+      const meetingId = result.id || result._id;
+      
+      if (!meetingId || meetingId === 'undefined' || meetingId === 'null') {
+        throw new Error('Meeting created but no valid ID returned from server');
+      }
+
+      // Ensure the meeting ID is a valid string
+      if (typeof meetingId !== 'string' || meetingId.trim() === '') {
+        throw new Error('Meeting ID is not a valid string');
+      }
+
       // Redirect to the meeting page
-      router.push(`/meeting/${result.id || result._id}`);
+      router.push(`/meeting/${meetingId}`);
     } catch (error) {
       console.error("Error creating meeting:", error);
 

@@ -157,7 +157,7 @@ export default function Home() {
             Join thousands of professionals who trust Timely to handle their meeting scheduling.
           </p>
           <Link 
-            href="/meeting-share" 
+            href="/create-meeting" 
             className="px-8 py-4 bg-white hover:bg-gray-50 text-gray-900 font-medium rounded-xl shadow-sm transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-blue-600 transform hover:-translate-y-0.5 active:translate-y-0"
           >
             Get Started Now
