@@ -1,4 +1,5 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+![image](https://github.com/user-attachments/assets/0b4dfd2d-3495-4a0e-b3d6-44e96d6a9c0f)
 
 ## Getting Started
 
