@@ -1,5 +1,11 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 ![image](https://github.com/user-attachments/assets/0b4dfd2d-3495-4a0e-b3d6-44e96d6a9c0f)
+![image](https://github.com/user-attachments/assets/d1abc333-268e-4ad5-bc61-a521fe8198b1)
+![image](https://github.com/user-attachments/assets/cd292668-f338-4855-b1ab-c1dbb1e90e6f)
+![image](https://github.com/user-attachments/assets/3a7e86e6-4fd0-46a4-ac0c-87b1e1adb4b0)
+
+
+
 
 ## Getting Started
 
