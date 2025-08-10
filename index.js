@@ -82,11 +82,6 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || '0.0.0.0';
 
-console.log('Starting server with configuration:');
-console.log('- PORT:', PORT);
-console.log('- HOST:', HOST);
-console.log('- Process env PORT:', process.env.PORT);
-
 const server = app.listen(PORT, HOST, () => {
   console.log(`Server is running on http://${HOST}:${PORT}`);
   console.log(`Server is running on port ${PORT}`);
